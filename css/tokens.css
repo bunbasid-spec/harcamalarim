@@ -1,7 +1,7 @@
 :root {
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
-  --nav-h: calc(58px + var(--sab));
+  --nav-h: calc(52px + max(0px, calc(var(--sab) - 10px)));
   --bg: #0f172a;
   --bg-elevated: #151f32;
   --card-bg: #1e293b;

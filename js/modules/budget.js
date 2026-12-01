@@ -20,6 +20,7 @@ let editingRowIndex = null;
 let modalSelectedType = "card";
 let isSubmitting = false;
 let onNavigateCallback = null;
+let cardTempTimeout = null;
 
 export function setBudgetCallbacks({ onNavigate }) {
   onNavigateCallback = onNavigate;
@@ -786,7 +787,7 @@ export function initBudgetModule() {
     else if (act === "del") askDeleteBudgetItem(tab, rowIdx);
   });
 
-  // Kart Harcaması kartı: basılı tutunca (480ms) veya tıklayınca kart limiti modalı (2.html ile aynı)
+  // Kart Harcaması kartı (2.html ile birebir): tek dokunuş 3sn kalan limit gösterir, basılı tutunca (500ms) limit modalı açar
   const cardExpEl = document.getElementById("cardExpSummaryCard");
   if (cardExpEl) {
     let clTimer = null;
@@ -798,7 +799,7 @@ export function initBudgetModule() {
         clFired = true;
         if (navigator.vibrate) navigator.vibrate(40);
         openCardLimitModal();
-      }, 480);
+      }, 500);
     });
     const cancelCl = () => { clearTimeout(clTimer); clTimer = null; };
     cardExpEl.addEventListener("pointermove", cancelCl);
@@ -806,7 +807,26 @@ export function initBudgetModule() {
     cardExpEl.addEventListener("pointerup", () => {
       clearTimeout(clTimer);
       if (clFired) { clFired = false; return; }
-      openCardLimitModal();
+      const d = AppState.currentData;
+      const valEl = document.getElementById("cardVal");
+      if (!d || !valEl) return;
+
+      if (cardTempTimeout) clearTimeout(cardTempTimeout);
+
+      const limitNum = parseAmountToNum(d.cardLimit);
+      const spentNum = parseAmountToNum(d.cardTotal);
+      const remNum = limitNum - spentNum;
+      const remStr = formatNum(remNum);
+      const limitClean = String(d.cardLimit || "€0,00").replace("€", "").trim();
+
+      valEl.textContent = `€${remStr} (€${limitClean})`;
+      valEl.style.color = remNum < 0 ? "var(--red)" : "var(--accent)";
+
+      cardTempTimeout = setTimeout(() => {
+        valEl.textContent = d.cardTotal != null ? String(d.cardTotal) : formatCurrency(0, "€");
+        valEl.style.color = "var(--text)";
+        cardTempTimeout = null;
+      }, 3000);
     });
   }
 
