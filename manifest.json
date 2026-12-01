@@ -1,0 +1,19 @@
+{
+  "name": "Harcama Takip",
+  "short_name": "Harcamalar",
+  "description": "Kişisel Bütçe, Borçlar, Projeler ve Likidite Takip Uygulaması",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
