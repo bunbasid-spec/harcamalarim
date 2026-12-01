@@ -626,15 +626,108 @@
 }
 .cal-day-body { padding: 8px 12px; border-top: 1px solid var(--border); }
 .cal-day-body.collapsed { display: none; }
+/* 2.HTML AJANDA & FİLTRE ÇİPLERİ (BİREBİR) */
+.filter-chip-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 2px 0 10px 0;
+  margin-bottom: 6px;
+  -webkit-overflow-scrolling: touch;
+}
+.filter-chip {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+  flex-shrink: 0;
+}
+.filter-chip.active {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.calendar-timeline-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+.calendar-day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  cursor: pointer;
+  user-select: none;
+}
+.calendar-day-header:active { background: rgba(255, 255, 255, 0.03); }
+.calendar-day-badge { display: flex; align-items: baseline; gap: 6px; }
+.calendar-day-num { font-size: 20px; font-weight: 800; color: var(--accent); line-height: 1; }
+.calendar-day-name { font-size: 13px; font-weight: 600; color: var(--text-dim); }
+.calendar-day-total { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.calendar-day-body {
+  display: none;
+  padding: 4px 14px 10px 14px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.07);
+  background: rgba(0, 0, 0, 0.15);
+}
+.calendar-day-body.open { display: block !important; animation: fadeIn 0.15s ease; }
+
 .cal-item-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 7px 0;
-  border-bottom: 1px solid rgba(51, 65, 85, 0.35);
-  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+  gap: 8px;
 }
 .cal-item-row:last-child { border-bottom: none; }
+.cal-item-left { display: flex; align-items: flex-start; gap: 8px; max-width: 65%; min-width: 0; }
+.cal-item-tag-box { flex-shrink: 0; margin-top: 1px; }
+.cal-item-col { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cal-item-desc { font-weight: 600; font-size: 13px; color: #fff; word-break: break-word; line-height: 1.25; }
+.cal-item-sub { font-size: 11px; color: var(--text-dim); line-height: 1.2; }
+.cal-item-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px; white-space: nowrap; text-align: right; flex-shrink: 0; padding-left: 6px; }
+.cal-item-primary-amt { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+.cal-item-secondary-amt { font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+.template-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-right: 6px;
+  display: inline-block;
+  white-space: nowrap;
+}
+.tag-card { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
+.tag-manual { background: rgba(245, 158, 11, 0.2); color: var(--orange); }
+.tag-tr { background: rgba(168, 85, 247, 0.2); color: var(--purple); }
+.tag-income { background: rgba(16, 185, 129, 0.2); color: var(--green); }
+
+.calendar-summary-bottom-card {
+  background: #141d2b;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
 
 /* PROJELER & GRAFİKLER ORTAK SINIFLARI */
 .hero { background: var(--card-bg); border-radius: 12px; padding: 14px 16px; margin-top: 12px; }

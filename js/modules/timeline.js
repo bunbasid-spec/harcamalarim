@@ -1,334 +1,666 @@
+import { TR_MONTH_NAMES } from "../config.js";
 import { apiGet } from "../api.js";
 import { AppState } from "../state.js";
-import { esc, parseAmountToNum, formatNum, formatCurrency } from "../format.js";
+import { esc, parseAmountToNum, formatNum, formatAmount } from "../format.js";
+
+const TR_DAY_NAMES = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+
+const FILTER_METADATA = {
+  sparkasse: "Sparkasse",
+  n26: "N26",
+  c24: "C24",
+  nakit: "Nakit",
+  tr: "TR",
+  card: "Kart",
+  income: "Gelir",
+  other: "Diğer"
+};
 
 let tlShowPaid = false;
 let tlShowPast = false;
 let tlShowNext = false;
-let tlLoaded = false;
+let tlShellMounted = false;
 
 export function extractDayAndDateInfo(item, defaultMonthTag = "cur") {
-  let day = 99;
-  let monthTag = defaultMonthTag;
-  const merch = String(item.merchant || "");
-  const isEH = /\-\s*E[HG]/i.test(merch);
+  const rawDate = String(item.date || "").trim();
+  let dayNum = 0;
+  let monthIndex = -1;
+  let year = new Date().getFullYear();
+  let dateObj = null;
 
-  if (item.date && String(item.date).trim() !== "") {
-    const p = String(item.date).trim().split(".");
-    if (p.length >= 2) {
-      day = parseInt(p[0], 10) || 99;
-    }
-  } else {
-    const m = merch.match(/\((\d{1,2})\.(\d{1,2})\)/);
-    if (m) {
-      day = parseInt(m[1], 10) || 99;
+  if (rawDate) {
+    const p = rawDate.split(".");
+    if (p.length === 3) {
+      dayNum = parseInt(p[0], 10);
+      monthIndex = parseInt(p[1], 10) - 1;
+      year = parseInt(p[2], 10);
+      dateObj = new Date(year, monthIndex, dayNum);
     }
   }
 
-  return { day, monthTag, isEH };
+  if (!dateObj) {
+    const match = String(item.merchant || "").match(/\((\d{1,2})\.(\d{1,2})\)/);
+    if (match) {
+      dayNum = parseInt(match[1], 10);
+      monthIndex = parseInt(match[2], 10) - 1;
+      if (defaultMonthTag === "next") {
+        const now = new Date();
+        if (now.getMonth() === 11 && monthIndex === 0) year = now.getFullYear() + 1;
+      }
+      dateObj = new Date(year, monthIndex, dayNum);
+    }
+  }
+
+  if (!dateObj) return null;
+
+  return {
+    dayNum,
+    dayStr: String(dayNum).padStart(2, "0"),
+    dayName: TR_DAY_NAMES[dateObj.getDay()],
+    monthName: TR_MONTH_NAMES[dateObj.getMonth()],
+    monthIndex,
+    year,
+    timestamp: dateObj.getTime(),
+    dateObj
+  };
 }
 
-/**
- * Ortak Ajanda / Takvim görünümü (OLD\2\2.html'deki filtre chipleri,
- * basılı tutarak hariç tutma, TR kur tahmini ve özet kartı dahil).
- */
+function updateToggleAllButtonState(container, btn) {
+  if (!container || !btn) return;
+  const bodies = container.querySelectorAll(".calendar-day-body");
+  if (!bodies.length) return;
+  const anyOpen = Array.from(bodies).some((b) => b.classList.contains("open"));
+  btn.textContent = anyOpen ? "Tümünü Kapat ▲" : "Tümünü Aç ▼";
+}
+
+function toggleAllBodies(container, btn) {
+  if (!container) return;
+  const bodies = container.querySelectorAll(".calendar-day-body");
+  if (!bodies.length) return;
+  const anyOpen = Array.from(bodies).some((b) => b.classList.contains("open"));
+  bodies.forEach((b) => b.classList.toggle("open", !anyOpen));
+  if (btn) btn.textContent = anyOpen ? "Tümünü Aç ▼" : "Tümünü Kapat ▲";
+}
+
+/* =========================================================
+   RAPORLAR SEKMESİ İÇİN ORTAK AJANDA GÖRÜNÜMÜ
+   ========================================================= */
 export function renderGenericCalendarView(container, data, moduleType, filterSet, opts = {}) {
   const { onlyPending = false, flowTitle = "Gün bazında ödeme akışı:" } = opts;
   if (!container || !data) return;
 
-  const trList = data.trItems || [];
-  let sumTRY = 0;
-  let sumEUR = 0;
-  trList.forEach((x) => {
-    const t = parseAmountToNum(x.amount);
-    const e = parseAmountToNum(x.eurAmount);
-    if (t > 0 && e > 0) { sumTRY += t; sumEUR += e; }
-  });
-  const trRate = (sumTRY > 0 && sumEUR > 0) ? (sumEUR / sumTRY) : (1 / 38);
-
   const items = [];
-  const pushItems = (arr, kind, isIncome = false) => {
-    (arr || []).forEach((it) => {
-      const isPending = !it.date || String(it.date).trim() === "";
-      if (onlyPending && !isPending) return;
-      const info = extractDayAndDateInfo(it, it._monthTag || "cur");
-      let eur = 0;
-      let tl = 0;
-      let est = false;
-      if (kind === "tr") {
-        tl = parseAmountToNum(it.amount);
-        const e = parseAmountToNum(it.eurAmount);
-        if (e > 0) eur = e;
-        else if (tl > 0) { eur = tl * trRate; est = true; }
-      } else {
-        eur = parseAmountToNum(it.amount);
-      }
-      const key = `${kind}:${it.card || it.merchant || "Diğer"}`;
-      items.push({
-        day: info.day,
-        monthTag: info.monthTag,
-        isPending,
-        kind,
-        isIncome,
-        merchant: it.merchant || "Açıklamasız",
-        sub: it.card || (kind === "tr" ? "TR" : kind === "income" ? "Gelir" : "Diğer"),
-        date: it.date || "",
-        eur,
-        tl,
-        est,
-        key
-      });
+  if (!onlyPending) {
+    (data.cardItems || []).forEach((it) => {
+      items.push({ ...it, srcType: "card", typeTag: "KART", isIncome: false, filterAccount: "card" });
     });
-  };
-
-  pushItems(data.manualItems, "manual", false);
-  pushItems(data.trItems, "tr", false);
-  pushItems(data.incomeItems, "income", true);
-  if (opts.includeCard) pushItems(data.cardItems, "card", false);
-
-  // Filtre chipleri oluştur
-  const chipCounts = new Map();
-  items.forEach((x) => {
-    const label = x.kind === "tr" ? "TR" : (x.isIncome ? "Gelir" : x.sub);
-    if (!chipCounts.has(label)) chipCounts.set(label, { label, count: 0 });
-    chipCounts.get(label).count++;
-  });
-
-  // Hariç tutulanları (excluded:) ve aktif filtreleri uygula
-  const excluded = new Set();
-  const included = new Set();
-  filterSet.forEach((k) => {
-    if (k.startsWith("excl:")) excluded.add(k.slice(5));
-    else included.add(k);
-  });
-
-  const filtered = items.filter((x) => {
-    const label = x.kind === "tr" ? "TR" : (x.isIncome ? "Gelir" : x.sub);
-    if (excluded.has(label)) return false;
-    if (included.size > 0 && !included.has(label)) return false;
-    return true;
-  });
-
-  // Günlere göre grupla
-  const groups = new Map();
-  filtered.forEach((x) => {
-    const gKey = `${x.monthTag}_${x.day}`;
-    if (!groups.has(gKey)) groups.set(gKey, { day: x.day, monthTag: x.monthTag, rows: [] });
-    groups.get(gKey).rows.push(x);
-  });
-
-  const sortedGroups = Array.from(groups.values()).sort((a, b) => {
-    const mOrd = { past: 0, cur: 1, next: 2 };
-    const ma = mOrd[a.monthTag] ?? 1;
-    const mb = mOrd[b.monthTag] ?? 1;
-    if (ma !== mb) return ma - mb;
-    return a.day - b.day;
-  });
-
-  let chipsHtml = "";
-  if (chipCounts.size > 0) {
-    chipsHtml = `<div class="chips" style="margin-bottom:12px;" data-cal-chips="${esc(moduleType)}">`;
-    chipCounts.forEach(({ label, count }) => {
-      const isExcl = excluded.has(label);
-      const isOn = included.has(label);
-      chipsHtml += `<button type="button" class="chip${isOn ? " on" : ""}${isExcl ? " excluded" : ""}" data-cal-chip="${esc(label)}">${esc(label)} (${count})</button>`;
-    });
-    chipsHtml += `</div>`;
   }
-
-  let totalIn = 0;
-  let totalOut = 0;
-  filtered.forEach((x) => {
-    if (x.isIncome) totalIn += x.eur;
-    else totalOut += x.eur;
+  (data.manualItems || []).forEach((it) => {
+    const isPend = !it.date || String(it.date).trim() === "";
+    if (onlyPending && !isPend) return;
+    const acc = String(it.card || "").toLowerCase();
+    let fAcc = "other";
+    if (acc.includes("sparkasse")) fAcc = "sparkasse";
+    else if (acc.includes("n26")) fAcc = "n26";
+    else if (acc.includes("c24")) fAcc = "c24";
+    else if (acc.includes("nakit") || acc.includes("bar")) fAcc = "nakit";
+    items.push({ ...it, srcType: "manual", typeTag: "HESAP", isIncome: false, filterAccount: fAcc });
+  });
+  (data.trItems || []).forEach((it) => {
+    const isPend = !it.date || String(it.date).trim() === "";
+    if (onlyPending && !isPend) return;
+    items.push({
+      ...it,
+      srcType: "tr",
+      typeTag: "TR KART",
+      isIncome: false,
+      eurVal: parseAmountToNum(it.eurAmount || 0),
+      tryVal: parseAmountToNum(it.amount || 0),
+      filterAccount: "tr"
+    });
+  });
+  (data.incomeItems || []).forEach((it) => {
+    const isPend = !it.date || String(it.date).trim() === "";
+    if (onlyPending && !isPend) return;
+    items.push({ ...it, srcType: "income", typeTag: "GELİR", isIncome: true, filterAccount: "income" });
   });
 
-  let listHtml = "";
-  if (!sortedGroups.length) {
-    listHtml = `<div class="empty">Gösterilecek kayıt bulunamadı.</div>`;
-  } else {
-    sortedGroups.forEach((g) => {
-      const dayLabel = g.day === 99 ? "Tarihsiz" : `${String(g.day).padStart(2, "0")}. Gün`;
-      const tagBadge = g.monthTag === "past" ? " (Geçmiş)" : g.monthTag === "next" ? " (Gelecek)" : "";
-      let dayNet = 0;
-      g.rows.forEach((r) => { dayNet += r.isIncome ? r.eur : -r.eur; });
+  const activeKeys = new Set(items.map((x) => x.filterAccount));
+  let chipsHtml = `<div class="filter-chip-bar" data-rep-chips="${esc(moduleType)}">`;
+  chipsHtml += `<div class="filter-chip ${filterSet.size === 0 ? "active" : ""}" data-rchip="ALL">Tümü</div>`;
+  Object.keys(FILTER_METADATA).forEach((k) => {
+    if (activeKeys.has(k)) {
+      chipsHtml += `<div class="filter-chip ${filterSet.has(k) ? "active" : ""}" data-rchip="${k}">${FILTER_METADATA[k]}</div>`;
+    }
+  });
+  chipsHtml += `</div>`;
 
-      listHtml += `
-        <div class="cal-day-card">
-          <div class="cal-day-header" data-cal-toggle>
-            <span style="font-size:13px; font-weight:700;">${esc(dayLabel + tagBadge)} <span style="color:var(--text-dim);font-weight:500;">(${g.rows.length})</span></span>
-            <span style="font-size:13px; font-weight:700; color:${dayNet >= 0 ? "var(--green)" : "var(--red)"};">${dayNet >= 0 ? "+" : "-"}€${formatNum(Math.abs(dayNet))}</span>
+  const filtered = items.filter((it) => filterSet.size === 0 || filterSet.has(it.filterAccount));
+  const groups = {};
+  filtered.forEach((it) => {
+    const dInfo = extractDayAndDateInfo(it, "cur");
+    if (!dInfo) return;
+    const key = dInfo.timestamp;
+    if (!groups[key]) {
+      groups[key] = { ...dInfo, netEur: 0, hasExpense: false, items: [] };
+    }
+    const numAmt = it.srcType === "tr" ? (it.eurVal || 0) : parseAmountToNum(it.amount);
+    if (it.isIncome) groups[key].netEur += numAmt;
+    else { groups[key].netEur -= numAmt; groups[key].hasExpense = true; }
+    groups[key].items.push({ ...it, calculatedEur: numAmt });
+  });
+
+  const sorted = Object.values(groups).sort((a, b) => a.timestamp - b.timestamp);
+  let html = `<div style="font-size:12px; color:var(--text-dim); margin-bottom:6px;">${esc(flowTitle)}</div>${chipsHtml}`;
+
+  if (!sorted.length) {
+    html += `<div class="empty">Gösterilecek kayıt bulunamadı.</div>`;
+  } else {
+    sorted.forEach((grp) => {
+      const isPos = grp.netEur > 0 || (grp.netEur === 0 && !grp.hasExpense);
+      html += `
+        <div class="calendar-timeline-card">
+          <div class="calendar-day-header" data-cal-hdr>
+            <div class="calendar-day-badge">
+              <span class="calendar-day-num">${grp.dayStr}</span>
+              <span class="calendar-day-name">(${grp.dayName})</span>
+            </div>
+            <div class="calendar-day-total" style="color:${isPos ? "var(--green)" : "var(--red)"};">
+              <span>${isPos ? "+" : "-"}€${formatNum(Math.abs(grp.netEur))}</span>
+              <span style="font-size:10px; color:var(--text-dim);">▼</span>
+            </div>
           </div>
-          <div class="cal-day-body">
-            ${g.rows.map((r) => `
-              <div class="cal-item-row">
-                <div style="min-width:0; flex:1;">
-                  <div style="font-size:13px; font-weight:600;">${esc(r.merchant)}</div>
-                  <div style="font-size:11px; color:var(--text-dim);">
-                    ${r.isPending ? `<span class="badge-pending">⏳ Bekliyor</span>` : esc(r.date)} • ${esc(r.sub)}
+          <div class="calendar-day-body">
+            ${grp.items.map((it) => {
+              const color = it.isIncome ? "var(--green)" : "var(--red)";
+              const sign = it.isIncome ? "+" : "-";
+              const amtHtml = it.srcType === "tr"
+                ? `<div class="cal-item-primary-amt" style="color:${color}">${sign}€${formatNum(it.calculatedEur)}</div><div class="cal-item-secondary-amt">(-${esc(formatAmount(it.amount))})</div>`
+                : `<div class="cal-item-primary-amt" style="color:${color}">${sign}${esc(formatAmount(it.amount))}</div>`;
+              return `
+                <div class="cal-item-row">
+                  <div class="cal-item-left">
+                    <div class="cal-item-tag-box"><span class="template-tag tag-${it.srcType}">${it.typeTag}</span></div>
+                    <div class="cal-item-col">
+                      <div class="cal-item-desc">${esc(it.merchant || "Açıklamasız")}</div>
+                      <div class="cal-item-sub">${esc(it.card || (it.srcType === "tr" ? "TR Ödeme" : it.isIncome ? "Gelir" : "Diğer Gider"))}</div>
+                    </div>
                   </div>
+                  <div class="cal-item-right">${amtHtml}</div>
                 </div>
-                <div style="text-align:right; white-space:nowrap;">
-                  <div style="font-size:13px; font-weight:700; color:${r.isIncome ? "var(--green)" : "var(--red)"};">
-                    ${r.est ? "~" : ""}${r.isIncome ? "+" : "-"}€${formatNum(r.eur)}
-                  </div>
-                  ${r.tl > 0 ? `<div style="font-size:11px; color:var(--text-dim);">₺${formatNum(r.tl)}</div>` : ""}
-                </div>
-              </div>
-            `).join("")}
+              `;
+            }).join("")}
           </div>
         </div>
       `;
     });
   }
 
-  const net = totalIn - totalOut;
-  const summaryHtml = `
-    <div class="hero" style="margin-top:12px;">
-      <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
-        <span style="color:var(--text-dim);">Seçili Gelirler</span>
-        <strong style="color:var(--green);">+€${formatNum(totalIn)}</strong>
-      </div>
-      <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px;">
-        <span style="color:var(--text-dim);">Seçili Giderler</span>
-        <strong style="color:var(--red);">-€${formatNum(totalOut)}</strong>
-      </div>
-      <div style="display:flex; justify-content:space-between; font-size:14px; border-top:1px solid var(--border); padding-top:8px;">
-        <span style="font-weight:700;">Net Akış</span>
-        <strong style="color:${net >= 0 ? "var(--green)" : "var(--red)"};">${net >= 0 ? "+" : "-"}€${formatNum(Math.abs(net))}</strong>
-      </div>
-    </div>
-  `;
-
-  container.innerHTML = `
-    <div style="font-size:12px; color:var(--text-dim); margin-bottom:8px;">${esc(flowTitle)} <span style="opacity:0.7;">(Basılı tut: hariç tut)</span></div>
-    ${chipsHtml}
-    ${listHtml}
-    ${summaryHtml}
-  `;
-
-  // Gün aç/kapa
-  container.querySelectorAll("[data-cal-toggle]").forEach((hdr) => {
-    hdr.onclick = () => {
-      const body = hdr.nextElementSibling;
-      if (body) body.classList.toggle("collapsed");
-    };
+  container.innerHTML = html;
+  container.querySelectorAll("[data-cal-hdr]").forEach((h) => {
+    h.onclick = () => h.nextElementSibling?.classList.toggle("open");
   });
 
-  // Chip tıklama ve basılı tutarak hariç tutma
-  const chipsWrap = container.querySelector(`[data-cal-chips="${moduleType}"]`);
-  if (chipsWrap) {
-    let chipTimer = null;
-    let chipLong = false;
-
-    chipsWrap.addEventListener("pointerdown", (e) => {
-      const ch = e.target.closest("[data-cal-chip]");
+  const bar = container.querySelector(`[data-rep-chips="${moduleType}"]`);
+  if (bar) {
+    bar.onclick = (e) => {
+      const ch = e.target.closest("[data-rchip]");
       if (!ch) return;
-      chipLong = false;
-      clearTimeout(chipTimer);
-      const label = ch.getAttribute("data-cal-chip");
-      chipTimer = setTimeout(() => {
-        chipLong = true;
-        if (navigator.vibrate) navigator.vibrate(35);
-        filterSet.delete(label);
-        const exKey = `excl:${label}`;
-        if (filterSet.has(exKey)) filterSet.delete(exKey);
-        else filterSet.add(exKey);
-        renderGenericCalendarView(container, data, moduleType, filterSet, opts);
-      }, 450);
-    });
-
-    const cancel = () => clearTimeout(chipTimer);
-    chipsWrap.addEventListener("pointermove", cancel);
-    chipsWrap.addEventListener("pointercancel", cancel);
-    chipsWrap.addEventListener("pointerup", (e) => {
-      clearTimeout(chipTimer);
-      if (chipLong) { chipLong = false; return; }
-      const ch = e.target.closest("[data-cal-chip]");
-      if (!ch) return;
-      const label = ch.getAttribute("data-cal-chip");
-      const exKey = `excl:${label}`;
-      if (filterSet.has(exKey)) filterSet.delete(exKey);
-      else if (filterSet.has(label)) filterSet.delete(label);
-      else filterSet.add(label);
+      const k = ch.getAttribute("data-rchip");
+      if (k === "ALL") filterSet.clear();
+      else if (filterSet.has(k)) filterSet.delete(k);
+      else filterSet.add(k);
       renderGenericCalendarView(container, data, moduleType, filterSet, opts);
-    });
+    };
   }
+}
+
+/* =========================================================
+   ANA AJANDA MODÜLÜ (#viewTimeline — 2.html İLE BİREBİR)
+   ========================================================= */
+function mountTimelineShell() {
+  const root = document.getElementById("viewTimeline");
+  if (!root || tlShellMounted) return;
+  tlShellMounted = true;
+
+  root.innerHTML = `
+    <div style="background:var(--bg); padding-bottom:6px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--text-dim); cursor:pointer;">
+            <input type="checkbox" id="chkTimelineShowPaid" style="accent-color:var(--purple); width:15px; height:15px; cursor:pointer;">
+            Ödenmişler
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--text-dim); cursor:pointer;">
+            <input type="checkbox" id="chkTimelineShowPast" style="accent-color:var(--purple); width:15px; height:15px; cursor:pointer;">
+            Geçmiş
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--text-dim); cursor:pointer;">
+            <input type="checkbox" id="chkTimelineShowNext" style="accent-color:var(--purple); width:15px; height:15px; cursor:pointer;">
+            Gelecek
+          </label>
+        </div>
+        <button type="button" id="timeline-btn-toggle-all" style="background:transparent; border:none; color:var(--accent); font-size:12px; font-weight:700; cursor:pointer; padding:2px 0;">Tümünü Aç ▼</button>
+      </div>
+      <div class="filter-chip-bar" id="timelineFilterChipBar" style="margin-bottom:0; padding-bottom:4px;"></div>
+    </div>
+    <div id="timelineListContainer" style="overflow-y:auto; max-height:calc(100vh - 185px); padding-top:6px; padding-bottom:24px; -webkit-overflow-scrolling:touch;"></div>
+  `;
+
+  document.getElementById("chkTimelineShowPaid").onchange = (e) => { tlShowPaid = e.target.checked; renderMainTimelineView(); };
+  document.getElementById("chkTimelineShowPast").onchange = (e) => { tlShowPast = e.target.checked; renderMainTimelineView(); };
+  document.getElementById("chkTimelineShowNext").onchange = (e) => { tlShowNext = e.target.checked; renderMainTimelineView(); };
+
+  document.getElementById("timeline-btn-toggle-all").onclick = () => {
+    toggleAllBodies(
+      document.getElementById("timelineListContainer"),
+      document.getElementById("timeline-btn-toggle-all")
+    );
+  };
+
+  // Chip bar: tek dokunuş seç/kaldır, basılı tutunca (500ms) diğerlerini seç (hariç tut)
+  const chipBar = document.getElementById("timelineFilterChipBar");
+  let lpTimer = null;
+  let lpFired = false;
+
+  chipBar.addEventListener("pointerdown", (e) => {
+    const ch = e.target.closest("[data-tlchip]");
+    if (!ch || ch.getAttribute("data-tlchip") === "ALL") return;
+    lpFired = false;
+    clearTimeout(lpTimer);
+    const targetKey = ch.getAttribute("data-tlchip");
+    lpTimer = setTimeout(() => {
+      lpFired = true;
+      if (navigator.vibrate) navigator.vibrate(40);
+      const allKeys = Array.from(chipBar.querySelectorAll("[data-tlchip]"))
+        .map((el) => el.getAttribute("data-tlchip"))
+        .filter((k) => k && k !== "ALL");
+      AppState.selectedFiltersTimeline.clear();
+      allKeys.forEach((k) => { if (k !== targetKey) AppState.selectedFiltersTimeline.add(k); });
+      renderMainTimelineView();
+    }, 500);
+  });
+
+  const cancel = () => clearTimeout(lpTimer);
+  chipBar.addEventListener("pointermove", cancel);
+  chipBar.addEventListener("pointercancel", cancel);
+  chipBar.addEventListener("pointerup", (e) => {
+    clearTimeout(lpTimer);
+    if (lpFired) { lpFired = false; return; }
+    const ch = e.target.closest("[data-tlchip]");
+    if (!ch) return;
+    const k = ch.getAttribute("data-tlchip");
+    if (k === "ALL") AppState.selectedFiltersTimeline.clear();
+    else if (AppState.selectedFiltersTimeline.has(k)) AppState.selectedFiltersTimeline.delete(k);
+    else AppState.selectedFiltersTimeline.add(k);
+    renderMainTimelineView();
+  });
 }
 
 export async function renderTimelineView(forceReload = false) {
-  const root = document.getElementById("viewTimeline");
-  if (!root) return;
+  mountTimelineShell();
+  document.getElementById("chkTimelineShowPaid").checked = tlShowPaid;
+  document.getElementById("chkTimelineShowPast").checked = tlShowPast;
+  document.getElementById("chkTimelineShowNext").checked = tlShowNext;
 
-  root.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-      <div class="chips">
-        <label class="chip${tlShowPaid ? " on" : ""}" style="cursor:pointer;">
-          <input type="checkbox" id="chkTlPaid" ${tlShowPaid ? "checked" : ""} style="display:none;"> Ödenenler Dahil
-        </label>
-        <label class="chip${tlShowPast ? " on" : ""}" style="cursor:pointer;">
-          <input type="checkbox" id="chkTlPast" ${tlShowPast ? "checked" : ""} style="display:none;"> Geçmiş Ay
-        </label>
-        <label class="chip${tlShowNext ? " on" : ""}" style="cursor:pointer;">
-          <input type="checkbox" id="chkTlNext" ${tlShowNext ? "checked" : ""} style="display:none;"> Gelecek Ay
-        </label>
-      </div>
-    </div>
-    <div id="timelineCalendarContent"><div class="empty">Yükleniyor...</div></div>
-  `;
+  const container = document.getElementById("timelineListContainer");
+  if (forceReload) delete AppState.memoryCache["Mevcut Ay"];
 
-  document.getElementById("chkTlPaid").onchange = (e) => { tlShowPaid = e.target.checked; renderTimelineView(); };
-  document.getElementById("chkTlPast").onchange = (e) => { tlShowPast = e.target.checked; renderTimelineView(true); };
-  document.getElementById("chkTlNext").onchange = (e) => { tlShowNext = e.target.checked; renderTimelineView(true); };
-
-  const targetEl = document.getElementById("timelineCalendarContent");
-
-  try {
-    const curData = (!forceReload && AppState.memoryCache["Mevcut Ay"])
-      ? AppState.memoryCache["Mevcut Ay"]
-      : await apiGet("getDashboardData", { sheet: "Mevcut Ay" });
-    AppState.memoryCache["Mevcut Ay"] = curData;
-
-    const merged = {
-      manualItems: (curData.manualItems || []).map((x) => ({ ...x, _monthTag: "cur" })),
-      trItems: (curData.trItems || []).map((x) => ({ ...x, _monthTag: "cur" })),
-      incomeItems: (curData.incomeItems || []).map((x) => ({ ...x, _monthTag: "cur" }))
-    };
-
-    if (tlShowNext) {
-      const nextData = (!forceReload && AppState.memoryCache["Gelecek Ay"])
-        ? AppState.memoryCache["Gelecek Ay"]
-        : await apiGet("getDashboardData", { sheet: "Gelecek Ay" });
-      AppState.memoryCache["Gelecek Ay"] = nextData;
-      (nextData.manualItems || []).forEach((x) => merged.manualItems.push({ ...x, _monthTag: "next" }));
-      (nextData.trItems || []).forEach((x) => merged.trItems.push({ ...x, _monthTag: "next" }));
-      (nextData.incomeItems || []).forEach((x) => merged.incomeItems.push({ ...x, _monthTag: "next" }));
+  if (!AppState.memoryCache["Mevcut Ay"]) {
+    container.innerHTML = `<div class="empty">Ajanda hazırlanıyor...</div>`;
+    try {
+      const d = await apiGet("getDashboardData", { sheet: "Mevcut Ay" });
+      if (d) AppState.memoryCache["Mevcut Ay"] = d;
+    } catch {
+      container.innerHTML = `<div class="errbox">Mevcut ay verisi alınamadı.</div>`;
+      return;
     }
-
-    if (tlShowPast) {
-      const pastSheets = (AppState.availableSheets || []).filter((s) => s !== "Mevcut Ay" && s !== "Gelecek Ay");
-      if (pastSheets.length) {
-        const lastPast = pastSheets[0];
-        const pastData = (!forceReload && AppState.memoryCache[lastPast])
-          ? AppState.memoryCache[lastPast]
-          : await apiGet("getDashboardData", { sheet: lastPast });
-        AppState.memoryCache[lastPast] = pastData;
-        (pastData.manualItems || []).forEach((x) => merged.manualItems.push({ ...x, _monthTag: "past" }));
-        (pastData.trItems || []).forEach((x) => merged.trItems.push({ ...x, _monthTag: "past" }));
-        (pastData.incomeItems || []).forEach((x) => merged.incomeItems.push({ ...x, _monthTag: "past" }));
-      }
-    }
-
-    tlLoaded = true;
-    renderGenericCalendarView(targetEl, merged, "timeline", AppState.selectedFiltersTimeline, {
-      onlyPending: !tlShowPaid,
-      flowTitle: tlShowPaid ? "Tüm ödeme akışı:" : "Bekleyen ödeme akışı:"
-    });
-  } catch (err) {
-    targetEl.innerHTML = `<div class="errbox">${esc(err.message || "Ajanda yüklenemedi.")}</div>`;
   }
+
+  renderMainTimelineView();
+
+  // Arka planda Gelecek Ay ve en son Geçmiş Ay'ı sessizce önbelleğe al (2.html gibi)
+  setTimeout(() => {
+    if (!AppState.memoryCache["Gelecek Ay"]) {
+      apiGet("getDashboardData", { sheet: "Gelecek Ay" })
+        .then((d) => { if (d) AppState.memoryCache["Gelecek Ay"] = d; })
+        .catch(() => {});
+    }
+    const pastMonths = (AppState.availableSheets || []).filter((s) => s !== "Mevcut Ay" && s !== "Gelecek Ay");
+    const latestPast = pastMonths[0];
+    if (latestPast && !AppState.memoryCache[latestPast]) {
+      apiGet("getDashboardData", { sheet: latestPast })
+        .then((d) => { if (d) AppState.memoryCache[latestPast] = d; })
+        .catch(() => {});
+    }
+  }, 50);
 }
 
-export function isTimelineLoaded() {
-  return tlLoaded;
+function renderMainTimelineView() {
+  const container = document.getElementById("timelineListContainer");
+  const chipBar = document.getElementById("timelineFilterChipBar");
+  const toggleBtn = document.getElementById("timeline-btn-toggle-all");
+  if (!container || !chipBar) return;
+
+  const curData = AppState.memoryCache["Mevcut Ay"];
+  const nextData = AppState.memoryCache["Gelecek Ay"];
+  const pastMonths = (AppState.availableSheets || []).filter((s) => s !== "Mevcut Ay" && s !== "Gelecek Ay");
+  const latestPastSheet = pastMonths[0] || null;
+  const pastData = tlShowPast && latestPastSheet ? AppState.memoryCache[latestPastSheet] : null;
+
+  if (tlShowPast && latestPastSheet && !AppState.memoryCache[latestPastSheet]) {
+    apiGet("getDashboardData", { sheet: latestPastSheet })
+      .then((d) => { if (d) { AppState.memoryCache[latestPastSheet] = d; renderMainTimelineView(); } })
+      .catch(() => {});
+  }
+  if (tlShowNext && !AppState.memoryCache["Gelecek Ay"]) {
+    apiGet("getDashboardData", { sheet: "Gelecek Ay" })
+      .then((d) => { if (d) { AppState.memoryCache["Gelecek Ay"] = d; renderMainTimelineView(); } })
+      .catch(() => {});
+  }
+
+  if (!curData) {
+    container.innerHTML = `<div class="empty" style="color:var(--red);">Mevcut ay verisi bulunamadı.</div>`;
+    return;
+  }
+
+  const now = new Date();
+  const currentMonthLabel = `${now.getFullYear()} ${TR_MONTH_NAMES[now.getMonth()]}`;
+  const nextMonthDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const nextMonthLabel = `${nextMonthDate.getFullYear()} ${TR_MONTH_NAMES[nextMonthDate.getMonth()]}`;
+
+  function collectItems(dataObj, tag) {
+    const items = [];
+    if (!dataObj) return items;
+
+    if (tlShowPaid) {
+      (dataObj.cardItems || []).forEach((it) => {
+        items.push({ ...it, srcType: "card", typeTag: "KART", isIncome: false, filterCategory: "card", filterAccount: "card", monthTag: tag });
+      });
+    }
+    (dataObj.manualItems || []).forEach((it) => {
+      const isPending = !it.date || String(it.date).trim() === "";
+      if (!tlShowPaid && !isPending) return;
+      const acc = String(it.card || "").toLowerCase().trim();
+      let filterAcc = "other";
+      if (acc.includes("sparkasse")) filterAcc = "sparkasse";
+      else if (acc.includes("n26")) filterAcc = "n26";
+      else if (acc.includes("c24")) filterAcc = "c24";
+      else if (acc.includes("nakit") || acc.includes("bar")) filterAcc = "nakit";
+      items.push({ ...it, srcType: "manual", typeTag: "HESAP", isIncome: false, filterCategory: "manual", filterAccount: filterAcc, monthTag: tag });
+    });
+    (dataObj.trItems || []).forEach((it) => {
+      const isPending = !it.date || String(it.date).trim() === "";
+      if (!tlShowPaid && !isPending) return;
+      items.push({
+        ...it,
+        srcType: "tr",
+        typeTag: "TR KART",
+        isIncome: false,
+        eurVal: parseAmountToNum(it.eurAmount || 0),
+        tryVal: parseAmountToNum(it.amount || 0),
+        filterCategory: "tr",
+        filterAccount: "tr",
+        monthTag: tag
+      });
+    });
+    (dataObj.incomeItems || []).forEach((it) => {
+      const isPending = !it.date || String(it.date).trim() === "";
+      if (!tlShowPaid && !isPending) return;
+      items.push({ ...it, srcType: "income", typeTag: "GELİR", isIncome: true, filterCategory: "income", filterAccount: "income", monthTag: tag });
+    });
+    return items;
+  }
+
+  const allRaw = [
+    ...(tlShowPast ? collectItems(pastData, "past") : []),
+    ...collectItems(curData, "cur"),
+    ...(tlShowNext ? collectItems(nextData, "next") : [])
+  ];
+
+  const activeKeys = new Set(allRaw.map((it) => it.filterAccount));
+  let chipsHtml = `<div class="filter-chip ${AppState.selectedFiltersTimeline.size === 0 ? "active" : ""}" data-tlchip="ALL">Tümü</div>`;
+  Object.keys(FILTER_METADATA).forEach((k) => {
+    if (activeKeys.has(k)) {
+      const isAct = AppState.selectedFiltersTimeline.has(k);
+      chipsHtml += `<div class="filter-chip ${isAct ? "active" : ""}" data-tlchip="${k}">${FILTER_METADATA[k]}</div>`;
+    }
+  });
+  chipBar.innerHTML = chipsHtml;
+
+  const filtered = allRaw.filter((it) => {
+    if (AppState.selectedFiltersTimeline.size === 0) return true;
+    return AppState.selectedFiltersTimeline.has(it.filterAccount) || AppState.selectedFiltersTimeline.has(it.filterCategory);
+  });
+
+  const initStats = () => ({
+    totalExpenseEUR: 0,
+    totalIncomeEUR: 0,
+    hasExpenses: false,
+    accounts: { sparkasse: 0, n26: 0, c24: 0, nakit: 0, trEUR: 0, trTRY: 0, card: 0, income: 0, other: 0 }
+  });
+
+  const pastGroups = {};
+  const curGroups = {};
+  const nextGroups = {};
+  const statsPast = initStats();
+  const statsCur = initStats();
+  const statsNext = initStats();
+
+  filtered.forEach((it) => {
+    const dInfo = extractDayAndDateInfo(it, it.monthTag);
+    if (!dInfo) return;
+    const targetDict = it.monthTag === "past" ? pastGroups : it.monthTag === "next" ? nextGroups : curGroups;
+    const targetStats = it.monthTag === "past" ? statsPast : it.monthTag === "next" ? statsNext : statsCur;
+    const dayKey = dInfo.timestamp;
+
+    if (!targetDict[dayKey]) {
+      targetDict[dayKey] = {
+        timestamp: dInfo.timestamp,
+        dayNum: dInfo.dayNum,
+        dayStr: dInfo.dayStr,
+        dayName: dInfo.dayName,
+        monthName: dInfo.monthName,
+        netEur: 0,
+        hasExpense: false,
+        items: []
+      };
+    }
+
+    const numAmt = it.srcType === "tr" ? (it.eurVal || 0) : parseAmountToNum(it.amount);
+    if (it.isIncome) {
+      targetDict[dayKey].netEur += numAmt;
+      targetStats.totalIncomeEUR += numAmt;
+      targetStats.accounts.income += numAmt;
+    } else {
+      targetDict[dayKey].netEur -= numAmt;
+      targetDict[dayKey].hasExpense = true;
+      targetStats.hasExpenses = true;
+      targetStats.totalExpenseEUR += numAmt;
+      if (it.filterAccount === "sparkasse") targetStats.accounts.sparkasse += numAmt;
+      else if (it.filterAccount === "n26") targetStats.accounts.n26 += numAmt;
+      else if (it.filterAccount === "c24") targetStats.accounts.c24 += numAmt;
+      else if (it.filterAccount === "nakit") targetStats.accounts.nakit += numAmt;
+      else if (it.filterAccount === "tr") {
+        targetStats.accounts.trEUR += numAmt;
+        targetStats.accounts.trTRY += (it.tryVal || parseAmountToNum(it.amount));
+      } else if (it.filterAccount === "card") targetStats.accounts.card += numAmt;
+      else targetStats.accounts.other += numAmt;
+    }
+    targetDict[dayKey].items.push({ ...it, calculatedEur: numAmt });
+  });
+
+  const isOnlyTR = AppState.selectedFiltersTimeline.size === 1 && AppState.selectedFiltersTimeline.has("tr");
+
+  function renderGroupList(groupsDict, prefix) {
+    const sorted = Object.values(groupsDict).sort((a, b) => a.timestamp - b.timestamp);
+    let out = "";
+    sorted.forEach((grp, idx) => {
+      const bodyId = `main-timeline-cal-day-body-${prefix}-${idx}`;
+      const isNetPos = grp.netEur > 0 || (grp.netEur === 0 && !grp.hasExpense);
+      const sign = isNetPos ? "+" : "-";
+      const formattedTot = `€${formatNum(Math.abs(grp.netEur))}`;
+      const color = isNetPos ? "var(--green)" : "var(--red)";
+
+      let hasCard = false, hasManual = false, hasTR = false, hasIncome = false, dayTrTryTotal = 0;
+      grp.items.forEach((it) => {
+        if (it.srcType === "card") hasCard = true;
+        else if (it.srcType === "manual") hasManual = true;
+        else if (it.srcType === "tr") {
+          hasTR = true;
+          if (isOnlyTR) dayTrTryTotal += (it.tryVal || parseAmountToNum(it.amount));
+        } else if (it.srcType === "income") hasIncome = true;
+      });
+
+      const dayTrSubHtml = (isOnlyTR && dayTrTryTotal > 0)
+        ? `<span style="font-size:11px; font-weight:normal; color:var(--text-dim); margin-right:5px;">(-₺${formatNum(dayTrTryTotal)})</span>`
+        : "";
+
+      const verticalDotsHtml = `
+        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.5px; width:7px; margin-right:8px; opacity:0.7;">
+          <span style="width:5px; height:5px; border-radius:50%; background:var(--accent); ${hasCard ? "" : "visibility:hidden;"}"></span>
+          <span style="width:5px; height:5px; border-radius:50%; background:var(--orange); ${hasManual ? "" : "visibility:hidden;"}"></span>
+          <span style="width:5px; height:5px; border-radius:50%; background:var(--purple); ${hasTR ? "" : "visibility:hidden;"}"></span>
+          <span style="width:5px; height:5px; border-radius:50%; background:var(--green); ${hasIncome ? "" : "visibility:hidden;"}"></span>
+        </div>
+      `;
+
+      out += `
+        <div class="calendar-timeline-card">
+          <div class="calendar-day-header" data-day-toggle="${bodyId}">
+            <div class="calendar-day-badge" style="display:flex; align-items:center;">
+              ${verticalDotsHtml}
+              <span class="calendar-day-num">${grp.dayStr}</span>
+              <span class="calendar-day-name">(${grp.dayName})</span>
+            </div>
+            <div class="calendar-day-total" style="color:${color}; display:flex; align-items:center;">
+              ${dayTrSubHtml}
+              <span>${sign}${formattedTot}</span>
+              <span style="font-size:10px; color:var(--text-dim); margin-left:4px;">▼</span>
+            </div>
+          </div>
+          <div class="calendar-day-body" id="${bodyId}">
+            ${grp.items.map((it) => {
+              const itemColor = it.isIncome ? "var(--green)" : "var(--red)";
+              const itemSign = it.isIncome ? "+" : "-";
+              const itemAccount = it.card || (it.srcType === "tr" ? "TR Ödeme" : it.isIncome ? "Gelir" : "Diğer Gider");
+              const amountsHtml = it.srcType === "tr"
+                ? `<div class="cal-item-primary-amt" style="color:${itemColor}">${itemSign}€${formatNum(it.calculatedEur)}</div><div class="cal-item-secondary-amt">(-${esc(formatAmount(it.amount))})</div>`
+                : `<div class="cal-item-primary-amt" style="color:${itemColor}">${itemSign}${esc(formatAmount(it.amount))}</div>`;
+              return `
+                <div class="cal-item-row">
+                  <div class="cal-item-left">
+                    <div class="cal-item-tag-box"><span class="template-tag tag-${it.srcType}">${it.typeTag}</span></div>
+                    <div class="cal-item-col">
+                      <div class="cal-item-desc">${esc(it.merchant || "Açıklamasız")}</div>
+                      <div class="cal-item-sub">${esc(itemAccount)}</div>
+                    </div>
+                  </div>
+                  <div class="cal-item-right">${amountsHtml}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    });
+    return out;
+  }
+
+  function generateMonthSummaryCard(title, stats) {
+    const net = stats.totalIncomeEUR - stats.totalExpenseEUR;
+    const isNetPos = net > 0 || (net === 0 && !stats.hasExpenses);
+    const netSign = isNetPos ? "+" : "-";
+    const netColor = isNetPos ? "var(--green)" : "var(--red)";
+    const acc = stats.accounts;
+
+    const addLine = (name, eurVal, tryVal = 0, isInc = false) => {
+      const eurFormatted = tryVal > 0
+        ? (eurVal > 0 ? `-€${formatNum(eurVal)}` : `-€0,00`)
+        : (isInc ? `+€${formatNum(eurVal)}` : `-€${formatNum(eurVal)}`);
+      const color = isInc ? "var(--green)" : "var(--red)";
+      const labelHtml = tryVal > 0
+        ? `<div style="display:flex; align-items:center; gap:4px; white-space:nowrap;"><span style="color:var(--text-dim);">${name}:</span><span style="color:var(--text-dim); font-size:10px; font-weight:normal;">(-₺${formatNum(tryVal)})</span></div>`
+        : `<span style="color:var(--text-dim); white-space:nowrap;">${name}:</span>`;
+      return `<div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; margin-top:3px; gap:16px;">${labelHtml}<b style="color:${color}; font-variant-numeric:tabular-nums; text-align:right;">${eurFormatted}</b></div>`;
+    };
+
+    let lines = "";
+    if (acc.sparkasse > 0) lines += addLine("Sparkasse", acc.sparkasse);
+    if (acc.n26 > 0) lines += addLine("N26", acc.n26);
+    if (acc.c24 > 0) lines += addLine("C24", acc.c24);
+    if (acc.nakit > 0) lines += addLine("Nakit", acc.nakit);
+    if (acc.trTRY > 0 || acc.trEUR > 0) lines += addLine("TR", acc.trEUR, acc.trTRY);
+    if (acc.card > 0) lines += addLine("Kart", acc.card);
+    if (acc.income > 0) lines += addLine("Gelir", acc.income, 0, true);
+    if (acc.other > 0) lines += addLine("Diğer", acc.other);
+
+    return `
+      <div class="calendar-summary-bottom-card" style="display:flex; flex-direction:column; margin-top:10px; margin-bottom:14px; padding:12px 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+          <span style="font-size:13px; color:var(--accent); font-weight:700;">${esc(title)}</span>
+          <span style="font-size:16px; font-weight:800; color:${netColor}; font-variant-numeric:tabular-nums;">${netSign}€${formatNum(Math.abs(net))}</span>
+        </div>
+        <div style="align-self:flex-end; min-width:180px; margin-top:6px;">
+          ${lines || `<span style="font-size:11px; color:var(--text-dim); display:block; text-align:right;">Kayıt bulunamadı</span>`}
+        </div>
+      </div>
+    `;
+  }
+
+  const divider = (label) => `
+    <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin:14px 0 18px 0; padding:4px 0;">
+      <div style="flex:1; height:1px; background:var(--border);"></div>
+      <span style="font-size:15px; font-weight:700; color:var(--border); letter-spacing:0.5px; white-space:nowrap; text-transform:uppercase;">${esc(label)}</span>
+      <div style="flex:1; height:1px; background:var(--border);"></div>
+    </div>
+  `;
+
+  let html = "";
+  const pastHtml = tlShowPast && pastData ? renderGroupList(pastGroups, "past") : "";
+  const curHtml = renderGroupList(curGroups, "cur");
+  const nextHtml = tlShowNext && nextData ? renderGroupList(nextGroups, "next") : "";
+
+  if (!pastHtml && !curHtml && !nextHtml) {
+    html = `<div class="empty">Filtreye uygun kayıt bulunamadı.</div>`;
+  } else {
+    if (tlShowPast && pastHtml) {
+      html += divider(`Geçmiş Ay (${latestPastSheet})`);
+      html += pastHtml;
+      html += generateMonthSummaryCard("Geçmiş Ay Toplamı:", statsPast);
+    }
+    html += `<div id="timelineCurrentMonthAnchor"></div>`;
+    if (tlShowPast && pastHtml && curHtml) {
+      html += divider(`Mevcut Ay (${currentMonthLabel})`);
+    }
+    if (curHtml) {
+      html += curHtml;
+      html += generateMonthSummaryCard("Mevcut Ay Toplamı:", statsCur);
+    }
+    if (tlShowNext && nextHtml) {
+      html += divider(`Gelecek Ay (${nextMonthLabel})`);
+      html += nextHtml;
+      html += generateMonthSummaryCard("Gelecek Ay Toplamı:", statsNext);
+    }
+  }
+
+  container.innerHTML = html;
+  updateToggleAllButtonState(container, toggleBtn);
+
+  container.querySelectorAll("[data-day-toggle]").forEach((hdr) => {
+    hdr.onclick = () => {
+      const body = document.getElementById(hdr.getAttribute("data-day-toggle"));
+      if (body) body.classList.toggle("open");
+      updateToggleAllButtonState(container, toggleBtn);
+    };
+  });
+
+  if (tlShowPast && pastHtml) {
+    setTimeout(() => {
+      const anchor = document.getElementById("timelineCurrentMonthAnchor");
+      if (anchor && container) {
+        container.scrollTop = anchor.offsetTop - container.offsetTop;
+      }
+    }, 30);
+  }
 }

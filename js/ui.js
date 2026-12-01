@@ -260,7 +260,12 @@ export function initPullToRefresh(onRefresh) {
       pulling = false;
       return;
     }
-    const scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
+    const tlView = document.getElementById("viewTimeline");
+    const tlList = document.getElementById("timelineListContainer");
+    const isTimeline = tlView && tlView.style.display !== "none";
+    const scrollTop = isTimeline && tlList
+      ? tlList.scrollTop
+      : (window.pageYOffset || document.documentElement.scrollTop || 0);
     if (scrollTop <= 5 && e.touches[0]) {
       startY = e.touches[0].clientY;
       pulling = true;
