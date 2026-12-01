@@ -264,32 +264,50 @@ function openCardPrivacyModal(key, title) {
 }
 
 function openCardLimitModal() {
-  const curLimit = AppState.currentData ? formatAmountForInput(AppState.currentData.cardLimit || "0") : "0";
-  openCenterModal(`
-    <h3>Kart Limiti Güncelle</h3>
-    <p>${esc(getMonthInfo(AppState.activeSheet).label)} için yeni kart limitini girin.</p>
-    <input type="text" id="inpCardLimit" class="form-input" inputmode="decimal" value="${esc(curLimit)}" style="margin-bottom:12px;">
-    <div class="copts">
-      <button type="button" class="copt cur" id="btnSaveCardLimit">Limiti Kaydet</button>
+  const currentLimit = AppState.currentData && AppState.currentData.cardLimit ? AppState.currentData.cardLimit : "€0,00";
+  const content = document.getElementById("modalDynamicContent");
+  content.innerHTML = `
+    <h3 class="modal-title">Kart Harcama Limiti</h3>
+    <div class="form-group">
+      <label for="lblCurrentCardLimit">Mevcut Hedef Limit (F1)</label>
+      <input type="text" id="lblCurrentCardLimit" class="form-input" readonly value="${esc(currentLimit)}" style="color:var(--accent); font-weight:700; background:rgba(56, 189, 248, 0.08); border-color:var(--accent);">
     </div>
-    <button type="button" class="cclose" id="btnCancelCardLimit">Vazgeç</button>
-  `);
-  document.getElementById("btnCancelCardLimit").onclick = closeCenterModal;
+    <div class="form-group">
+      <label for="mNewCardLimit">Yeni Kart Harcama Limiti (€)</label>
+      <input type="text" id="mNewCardLimit" class="form-input" inputmode="decimal" placeholder="örn: 1.500,00 €" autocomplete="off">
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-submit" id="btnSaveCardLimit">Kaydet</button>
+      <button type="button" class="btn-cancel" id="btnCancelCardLimit">Vazgeç</button>
+    </div>
+  `;
+  openModal("modalDynamic");
+  setTimeout(() => document.getElementById("mNewCardLimit")?.focus(), 80);
+
+  document.getElementById("btnCancelCardLimit").onclick = () => closeModal("modalDynamic");
   document.getElementById("btnSaveCardLimit").onclick = async () => {
-    const val = document.getElementById("inpCardLimit").value.trim();
-    if (!val) return;
+    const val = document.getElementById("mNewCardLimit").value.trim();
+    if (!val) {
+      showToast("Yeni limit girin");
+      return;
+    }
+    const btn = document.getElementById("btnSaveCardLimit");
+    btn.disabled = true;
+    btn.textContent = "Kaydediliyor...";
     try {
       await apiPost({
         action: "updateCardLimit",
         sheet: AppState.activeSheet,
         limit: val
       });
-      closeCenterModal();
+      closeModal("modalDynamic");
       delete AppState.memoryCache[AppState.activeSheet];
       showToast("Kart limiti güncellendi");
       await selectSheet(AppState.activeSheet);
     } catch (e) {
       showToast(e.message || "Limit güncellenemedi");
+      btn.disabled = false;
+      btn.textContent = "Kaydet";
     }
   };
 }
