@@ -269,7 +269,7 @@ function openCardLimitModal() {
   content.innerHTML = `
     <h3 class="modal-title">Kart Harcama Limiti</h3>
     <div class="form-group">
-      <label for="lblCurrentCardLimit">Mevcut Hedef Limit (F1)</label>
+      <label for="lblCurrentCardLimit">Mevcut Hedef Limit</label>
       <input type="text" id="lblCurrentCardLimit" class="form-input" readonly value="${esc(currentLimit)}" style="color:var(--accent); font-weight:700; background:rgba(56, 189, 248, 0.08); border-color:var(--accent);">
     </div>
     <div class="form-group">
