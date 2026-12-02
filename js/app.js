@@ -41,6 +41,14 @@ function registerServiceWorker() {
   }
 }
 
+function applyNightTheme(isNight) {
+  document.documentElement.classList.toggle("theme-night", isNight);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", isNight ? "#070b14" : "#0f172a");
+  const btn = document.getElementById("btnFabThemeToggle");
+  if (btn) btn.textContent = isNight ? "☀️ Standart Tema" : "🌙 Gece Kontrastı";
+}
+
 function restoreCachedStartup() {
   const initial = Storage.getJSON(LS_KEYS.INITIAL);
   if (initial) {
@@ -155,6 +163,7 @@ function switchModule(mod) {
 window.addEventListener("DOMContentLoaded", () => {
   migrateStorageOnVersionChange();
   registerServiceWorker();
+  applyNightTheme(Storage.get(LS_KEYS.THEME_NIGHT, "0") === "1");
 
   // Gün numarasını sol üst butona bas
   const dayEl = document.getElementById("btnTimelineDayNum");
@@ -217,6 +226,11 @@ window.addEventListener("DOMContentLoaded", () => {
           if (AppState.isSearchActiveBudget) closeBudgetSearch();
           else openBudgetSearch();
         }
+      } else if (act === "theme") {
+        const next = !document.documentElement.classList.contains("theme-night");
+        Storage.set(LS_KEYS.THEME_NIGHT, next ? "1" : "0");
+        applyNightTheme(next);
+        showToast(next ? "Gece yüksek kontrast aktif" : "Standart tema aktif");
       } else if (act === "refresh") {
         if (AppState.currentModule === "debts") loadDebtsData();
         else if (AppState.currentModule === "projects") loadProjectsData();

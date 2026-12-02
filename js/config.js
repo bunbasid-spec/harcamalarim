@@ -19,5 +19,6 @@ export const LS_KEYS = {
   PROJE_CACHE: "proje_cache",
   PROJE_CHART_DEF: "proje_chart_default",
   PROJE_CAT_DEF: "proje_cat_default",
-  APP_VERSION_KEY: "app_installed_version"
+  APP_VERSION_KEY: "app_installed_version",
+  THEME_NIGHT: "app_night_contrast_theme"
 };
