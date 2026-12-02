@@ -105,6 +105,15 @@ export function syncDebtsTopBar() {
     if (giveLbl) giveLbl.innerHTML = "BORÇLARIM (ALDIKLARIM)";
     if (getLbl) getLbl.innerHTML = "ALACAKLARIM (VERDİKLERİM)";
   }
+
+  const histTabBtn = document.getElementById("tab-debt-history");
+  if (histTabBtn) histTabBtn.style.display = AppState.debtsArchive ? "none" : "";
+  if (AppState.debtsArchive && AppState.activeDebtTab === "history") {
+    AppState.activeDebtTab = "debt";
+    document.querySelectorAll("#debtsTabsRow [data-dtab]").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-dtab") === "debt");
+    });
+  }
 }
 
 export function updateDebtsMaskedDisplay() {
@@ -117,11 +126,13 @@ export function updateDebtsMaskedDisplay() {
   if (AppState.debtsArchive) {
     if (netEl) {
       netEl.textContent = `${(d.debts || []).length} Adet`;
-      netEl.classList.remove("masked", "val-rem");
+      netEl.classList.remove("masked");
+      netEl.classList.add("val-rem");
       netEl.style.color = "var(--red)";
     }
     if (arcGetCountEl) {
       arcGetCountEl.textContent = `${(d.credits || []).length} Adet`;
+      arcGetCountEl.classList.add("val-rem");
     }
   } else if (netEl) {
     netEl.classList.add("val-rem");
