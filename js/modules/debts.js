@@ -73,12 +73,31 @@ export function syncDebtsTopBar() {
   if (actBtn) actBtn.classList.toggle("active", !AppState.debtsArchive);
   if (arcBtn) arcBtn.classList.toggle("active", AppState.debtsArchive);
 
+  const netCard = document.getElementById("cardDebtNet");
+  const arcGetCard = document.getElementById("cardDebtArcGetCount");
   const netLbl = document.getElementById("lblDebtNetTitle");
   const giveLbl = document.getElementById("lblDebtGiveTitle");
   const getLbl = document.getElementById("lblDebtGetTitle");
-  if (netLbl) netLbl.textContent = AppState.debtsArchive ? "NET KAPANAN DURUM" : "NET BORÇ / ALACAK DURUMU";
-  if (giveLbl) giveLbl.innerHTML = AppState.debtsArchive ? "KAPATTIĞIM<br>BORÇLAR" : "BORÇLARIM (ALDIKLARIM)";
-  if (getLbl) getLbl.innerHTML = AppState.debtsArchive ? "TAHSİL ETTİĞİM<br>ALACAKLAR" : "ALACAKLARIM (VERDİKLERİM)";
+
+  if (AppState.debtsArchive) {
+    if (netCard) {
+      netCard.style.gridColumn = "span 1";
+      netCard.style.borderLeftColor = "var(--red)";
+    }
+    if (arcGetCard) arcGetCard.style.display = "block";
+    if (netLbl) netLbl.textContent = "KAPANAN BORÇ";
+    if (giveLbl) giveLbl.innerHTML = "KAPATTIĞIM<br>BORÇLAR";
+    if (getLbl) getLbl.innerHTML = "TAHSİL ETTİĞİM<br>ALACAKLAR";
+  } else {
+    if (netCard) {
+      netCard.style.gridColumn = "span 2";
+      netCard.style.borderLeftColor = "";
+    }
+    if (arcGetCard) arcGetCard.style.display = "none";
+    if (netLbl) netLbl.textContent = "NET BORÇ / ALACAK DURUMU";
+    if (giveLbl) giveLbl.innerHTML = "BORÇLARIM (ALDIKLARIM)";
+    if (getLbl) getLbl.innerHTML = "ALACAKLARIM (VERDİKLERİM)";
+  }
 }
 
 export function updateDebtsMaskedDisplay() {
@@ -86,7 +105,19 @@ export function updateDebtsMaskedDisplay() {
   if (!d) return;
 
   const netEl = document.getElementById("debtNetVal");
-  if (netEl) {
+  const arcGetCountEl = document.getElementById("debtArcGetCountVal");
+
+  if (AppState.debtsArchive) {
+    if (netEl) {
+      netEl.textContent = `${(d.debts || []).length} Adet`;
+      netEl.classList.remove("masked", "val-rem");
+      netEl.style.color = "var(--red)";
+    }
+    if (arcGetCountEl) {
+      arcGetCountEl.textContent = `${(d.credits || []).length} Adet`;
+    }
+  } else if (netEl) {
+    netEl.classList.add("val-rem");
     if (AppState.maskedState.debtNet) {
       netEl.textContent = "••••••";
       netEl.classList.add("masked");
@@ -397,6 +428,7 @@ export function initDebtsModule() {
     lpFired = false;
     clearTimeout(lpTimer);
     const key = card.getAttribute("data-privacy-key");
+    if (AppState.debtsArchive && key === "debtNet") return;
     const title = card.getAttribute("data-privacy-title");
     lpTimer = setTimeout(() => {
       lpFired = true;
@@ -434,6 +466,7 @@ export function initDebtsModule() {
     const card = e.target.closest("[data-privacy-key]");
     if (!card) return;
     const key = card.getAttribute("data-privacy-key");
+    if (AppState.debtsArchive && key === "debtNet") return;
     AppState.maskedState[key] = !AppState.maskedState[key];
     updateDebtsMaskedDisplay();
   });
