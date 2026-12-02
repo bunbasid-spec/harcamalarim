@@ -391,6 +391,7 @@ export function renderProjectsView() {
               €${formatNum(s)}
               <div class="sub-eur">${last && last.date ? "Son: " + esc(last.date) : "Henüz işlem yok"}</div>
             </div>
+            <span class="proje-chev">${ic("right")}</span>
           </div>
         </div>
       `;
