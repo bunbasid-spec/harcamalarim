@@ -400,7 +400,7 @@
 .type-btn[data-dtype="debt"].active { background: var(--red); color: #ffffff; }
 .type-btn[data-dtype="credit"].active { background: var(--green); color: #0f172a; }
 
-.form-group { margin-bottom: 12px; position: relative; }
+.form-group { margin-bottom: 12px; width: 100%; box-sizing: border-box; position: relative; }
 .form-group label {
   display: block;
   font-size: 12px;
@@ -409,14 +409,25 @@
 }
 .form-input, .sheet-select {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   background: var(--bg);
   border: 1px solid var(--border);
-  color: var(--text);
+  color: #fff;
   padding: 11px 12px;
   border-radius: 8px;
   font-size: 15px;
   outline: none;
+  box-sizing: border-box;
+  display: block;
+  -webkit-appearance: none;
+  appearance: none;
   min-height: 44px;
+}
+.form-input[type="date"],
+.form-group input[type="date"] {
+  min-height: 44px;
+  line-height: normal;
 }
 .form-input:focus { border-color: var(--accent); }
 
