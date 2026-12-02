@@ -447,6 +447,7 @@
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
 }
 .combobox-dropdown.open { display: block; }
+.combobox-dropdown.open-up { top: auto; bottom: calc(100% + 4px); }
 .combobox-item {
   padding: 10px 12px;
   font-size: 13px;

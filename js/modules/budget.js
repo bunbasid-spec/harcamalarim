@@ -103,6 +103,15 @@ export function syncBudgetTopBar() {
   }
 
   const list = getOrderedSheets();
+  const selEl = document.getElementById("sheetSelect");
+  if (selEl) {
+    selEl.innerHTML = list.map((s) => {
+      const mInfo = getMonthInfo(s);
+      const label = (s === "Mevcut Ay" || s === "Gelecek Ay") ? `${s} (${mInfo.label})` : s;
+      return `<option value="${esc(s)}"${s === sheet ? " selected" : ""}>${esc(label)}</option>`;
+    }).join("");
+  }
+
   const idx = list.indexOf(sheet);
   // Sol ok (<): Gelecek Ay (idx - 1), Sağ ok (>): Geçmiş Aylar (idx + 1)
   if (prevBtn) prevBtn.disabled = idx <= 0;
@@ -488,19 +497,63 @@ export function closeAllComboboxes() {
   document.querySelectorAll(".combobox-dropdown").forEach((d) => d.classList.remove("open"));
 }
 
-function setModalType(type) {
+function setModalType(type, clearInputs = true) {
   modalSelectedType = type;
+  closeAllComboboxes();
+
+  if (clearInputs) {
+    document.getElementById("mDesc").value = "";
+    document.getElementById("mAccount").value = "";
+  }
+
   document.querySelectorAll("#budgetTypeSwitcher [data-btype]").forEach((b) => {
     b.classList.toggle("active", b.getAttribute("data-btype") === type);
   });
 
+  const lblDateTitle = document.getElementById("lblDateTitle");
   const lblAmt = document.getElementById("lblAmount");
+  const lblDesc = document.getElementById("lblDesc");
+  const lblAccountTitle = document.getElementById("lblAccountTitle");
+  const mAmt = document.getElementById("mAmount");
+  const mDesc = document.getElementById("mDesc");
   const fgAcc = document.getElementById("fgAccount");
   const btnDescDd = document.getElementById("btnDescDropdown");
-  if (lblAmt) lblAmt.textContent = type === "tr" ? "Tutar (₺)" : "Tutar (€)";
-  if (fgAcc) fgAcc.style.display = (type === "card" || type === "manual") ? "block" : "none";
-  if (btnDescDd) btnDescDd.style.display = type === "card" ? "none" : "block";
-  closeAllComboboxes();
+
+  if (type === "card") {
+    lblDateTitle.textContent = "Tarih";
+    lblDesc.textContent = "Satıcı";
+    lblAmt.textContent = "Tutar (€)";
+    mAmt.placeholder = "örn: 25,50 €";
+    mDesc.placeholder = "örn: Rewe, Amazon";
+    fgAcc.style.display = "block";
+    lblAccountTitle.textContent = "Kart";
+    btnDescDd.style.display = "none";
+  } else if (type === "manual") {
+    lblDateTitle.textContent = "Tarih (İsteğe Bağlı / Boş = Bekliyor)";
+    lblDesc.textContent = "Kime / Açıklama";
+    lblAmt.textContent = "Tutar (€)";
+    mAmt.placeholder = "örn: 50,00 €";
+    mDesc.placeholder = "örn: Ev Sahibi / Kira";
+    fgAcc.style.display = "block";
+    lblAccountTitle.textContent = "Hesap / Ödeme Türü";
+    btnDescDd.style.display = "flex";
+  } else if (type === "tr") {
+    lblDateTitle.textContent = "Tarih (İsteğe Bağlı / Boş = Bekliyor)";
+    lblDesc.textContent = "Nereye / Açıklama";
+    lblAmt.textContent = "Tutar (₺)";
+    mAmt.placeholder = "örn: 500,00 ₺";
+    mDesc.placeholder = "örn: Spotify, Enpara";
+    fgAcc.style.display = "none";
+    btnDescDd.style.display = "flex";
+  } else if (type === "income") {
+    lblDateTitle.textContent = "Tarih (İsteğe Bağlı / Boş = Bekliyor)";
+    lblDesc.textContent = "Nereden / Açıklama";
+    lblAmt.textContent = "Tutar (€)";
+    mAmt.placeholder = "örn: 500,00 €";
+    mDesc.placeholder = "örn: Maaş, Kindergeld";
+    fgAcc.style.display = "none";
+    btnDescDd.style.display = "flex";
+  }
 }
 
 export function openBudgetAddModal() {
@@ -555,7 +608,7 @@ function openEditBudgetModal(type, item) {
     moveBtn.style.display = "none";
   }
 
-  setModalType(type);
+  setModalType(type, false);
   document.getElementById("mDate").value = dmyToISO(item.date);
   document.getElementById("mAmount").value = formatAmountForInput(item.amount);
   document.getElementById("mDesc").value = item.merchant || "";
@@ -767,7 +820,10 @@ export async function openLastMonthTemplateModal() {
 export function initBudgetModule() {
   document.getElementById("mnPrev").onclick = () => stepMonth(-1); // Sol: Gelecek Ay
   document.getElementById("mnNext").onclick = () => stepMonth(+1); // Sağ: Geçmiş Aylar
-  document.getElementById("mnLabelBtn").onclick = openMonthPicker;
+  const sheetSel = document.getElementById("sheetSelect");
+  if (sheetSel) {
+    sheetSel.onchange = (e) => selectSheet(e.target.value);
+  }
 
   document.getElementById("pastMonthBannerPill").onclick = () => selectSheet("Mevcut Ay");
 

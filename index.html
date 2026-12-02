@@ -35,10 +35,13 @@
           <button type="button" class="mnav-arrow" id="mnPrev" aria-label="Sonraki / Gelecek ay">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
           </button>
-          <button type="button" class="mnav-label" id="mnLabelBtn" aria-label="Ay seç">
-            <span class="mnav-title" id="mnTitle">Yükleniyor...</span>
-            <span class="mnav-sub" id="mnSub">Mevcut ay</span>
-          </button>
+          <div class="mnav-label-wrap">
+            <div class="mnav-label" aria-hidden="true">
+              <span class="mnav-title" id="mnTitle">Yükleniyor...</span>
+              <span class="mnav-sub" id="mnSub">Mevcut ay</span>
+            </div>
+            <select id="sheetSelect" class="mnav-select" aria-label="Ay seç"></select>
+          </div>
           <button type="button" class="mnav-arrow" id="mnNext" aria-label="Önceki / Geçmiş ay">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
           </button>
@@ -232,10 +235,13 @@
     </button>
   </nav>
 
-  <!-- BÜTÇE KAYIT MODALI -->
+  <!-- BÜTÇE KAYIT MODALI (2.html ile birebir) -->
   <div class="modal" id="modalBudget" role="dialog" aria-modal="true">
     <div class="modal-content">
-      <h3 class="modal-title" id="lblModalBudgetTitle">Kayıt Ekle</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 class="modal-title" id="lblModalBudgetTitle" style="margin:0;">Kayıt Ekle</h3>
+        <button type="button" id="btnMoveMonthAction" style="display:none; font-size:11px; font-weight:700; padding:5px 10px; border-radius:6px; border:1px solid rgba(168,85,247,0.45); background:rgba(168,85,247,0.18); color:var(--purple); cursor:pointer; white-space:nowrap;"></button>
+      </div>
       <div class="type-switcher" id="budgetTypeSwitcher">
         <button type="button" class="type-btn active" data-btype="card">Kart</button>
         <button type="button" class="type-btn" data-btype="manual">Diğer</button>
@@ -244,33 +250,32 @@
       </div>
 
       <div class="form-group">
-        <label for="mDate">Tarih (İsteğe bağlı — boşsa Bekliyor olur)</label>
+        <label for="mDate" id="lblDateTitle">Tarih</label>
         <input type="date" id="mDate" class="form-input">
       </div>
       <div class="form-group">
         <label for="mAmount" id="lblAmount">Tutar (€)</label>
-        <input type="text" id="mAmount" class="form-input" inputmode="decimal" placeholder="örn: 45,90">
+        <input type="text" id="mAmount" class="form-input" inputmode="decimal" placeholder="örn: 25,50 €">
       </div>
       <div class="form-group">
-        <label for="mDesc" id="lblDesc">Nereye / Açıklama</label>
+        <label for="mDesc" id="lblDesc">Satıcı</label>
         <div class="combobox-container">
-          <input type="text" id="mDesc" class="form-input" placeholder="örn: Rewe, Kira..." autocomplete="off">
-          <button type="button" class="combobox-toggle" id="btnDescDropdown" aria-label="Listeyi aç">▾</button>
+          <input type="text" id="mDesc" class="form-input" placeholder="örn: Rewe, Amazon" autocomplete="off">
+          <button type="button" class="combobox-toggle" id="btnDescDropdown" aria-label="Listeyi aç">▼</button>
           <div class="combobox-dropdown" id="descDropdown"></div>
         </div>
       </div>
       <div class="form-group" id="fgAccount">
-        <label for="mAccount" id="lblAccount">Kart / Hesap</label>
+        <label for="mAccount" id="lblAccountTitle">Kart</label>
         <div class="combobox-container">
-          <input type="text" id="mAccount" class="form-input" placeholder="örn: Sparkasse, Bar..." autocomplete="off">
-          <button type="button" class="combobox-toggle" id="btnAccountDropdown" aria-label="Listeyi aç">▾</button>
-          <div class="combobox-dropdown" id="accountDropdown"></div>
+          <input type="text" id="mAccount" class="form-input" placeholder="örn: Visa, Sparkasse" autocomplete="off">
+          <button type="button" class="combobox-toggle" id="btnAccountDropdown" aria-label="Listeyi aç">▼</button>
+          <div class="combobox-dropdown open-up" id="accountDropdown"></div>
         </div>
       </div>
 
       <div class="modal-actions">
         <button type="button" class="btn-submit" id="btnBudgetSubmit">Kaydet</button>
-        <button type="button" class="btn-move-month" id="btnMoveMonthAction" style="display:none;">Ay Değiştir</button>
         <button type="button" class="btn-cancel" data-close-modal="modalBudget">Kapat</button>
       </div>
     </div>
