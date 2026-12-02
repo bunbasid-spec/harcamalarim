@@ -798,10 +798,10 @@ export async function openLastMonthTemplateModal() {
 
   if (currentActiveSheet === "Gelecek Ay") {
     titleEl.textContent = `${currentMonthText} Kayıtları`;
-    submitBtn.textContent = "Seçilenleri Gelecek Ay'a Ekle";
+    submitBtn.textContent = "Seçilenleri GELECEK Ay'a Ekle";
   } else {
     titleEl.textContent = `${latestArchivedMonth} Kayıtları`;
-    submitBtn.textContent = "Seçilenleri Mevcut Ay'a Ekle";
+    submitBtn.textContent = "Seçilenleri MEVCUT Ay'a Ekle";
   }
 
   listEl.innerHTML = `<div class="empty">Kayıtlar yükleniyor...</div>`;
