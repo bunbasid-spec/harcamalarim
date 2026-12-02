@@ -111,17 +111,15 @@ function switchModule(mod) {
   // Üst çubuk görünürlüğü ve modu
   const topBar = document.getElementById("topBar");
   const monthNav = document.getElementById("monthNav");
-  const debtSeg = document.getElementById("debtSeg");
   const topTitle = document.getElementById("topTitle");
   const btnCharts = document.getElementById("btnChartsTop");
   const btnTimeline = document.getElementById("btnTimelineView");
 
-  const hideTopBar = mod === "reports" || mod === "projects" || mod === "charts";
+  const hideTopBar = mod === "debts" || mod === "reports" || mod === "projects" || mod === "charts";
   topBar.style.display = hideTopBar ? "none" : "grid";
   btnTimeline.classList.toggle("active", mod === "timeline");
 
   monthNav.style.display = mod === "budget" ? "grid" : "none";
-  debtSeg.style.display = mod === "debts" ? "flex" : "none";
   topTitle.style.display = mod === "timeline" ? "block" : "none";
   btnCharts.style.visibility = mod === "budget" ? "visible" : "hidden";
 

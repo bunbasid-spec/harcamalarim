@@ -47,12 +47,6 @@
           </button>
         </div>
 
-        <!-- Borçlar Aktif/Arşiv segmenti -->
-        <div class="debt-seg" id="debtSeg" style="display:none;">
-          <button type="button" class="debt-seg-btn active" id="btnDebtActive">Aktif Borçlar</button>
-          <button type="button" class="debt-seg-btn" id="btnDebtArchive">Arşiv</button>
-        </div>
-
         <!-- Diğer görünümler için başlık -->
         <div class="top-title-pill" id="topTitle" style="display:none;">Ajanda</div>
       </div>
@@ -128,20 +122,28 @@
       <div id="budgetListContainer"></div>
     </section>
 
-    <!-- 2. BORÇLAR GÖRÜNÜMÜ -->
+    <!-- 2. BORÇLAR GÖRÜNÜMÜ (OLD\4 ile birebir) -->
     <section id="viewDebts" style="display:none;">
+      <div class="debts-header">
+        <h2 class="debts-page-title">Borçlar & Alacaklar</h2>
+        <div class="filter-pill-switch">
+          <button type="button" class="fp-btn active" id="btnDebtActive">Aktif</button>
+          <button type="button" class="fp-btn" id="btnDebtArchive">Arşiv</button>
+        </div>
+      </div>
+
       <div class="summary-grid" id="debtsSummaryGrid">
-        <div class="summary-card debt-net" id="cardDebtNet" data-privacy-key="debtNet" data-privacy-title="Net Borç / Alacak">
-          <div class="summary-title">Net Durum</div>
-          <div class="summary-val val-rem" id="debtNetVal">...</div>
+        <div class="summary-card debt-net clickable" id="cardDebtNet" data-privacy-key="debtNet" data-privacy-title="Net Borç / Alacak">
+          <div class="summary-title" id="lblDebtNetTitle">NET BORÇ / ALACAK DURUMU</div>
+          <div class="summary-val val-rem masked" id="debtNetVal">••••••</div>
         </div>
-        <div class="summary-card debt-give" id="cardDebtGive" data-privacy-key="debtGive" data-privacy-title="Borçlarım">
-          <div class="summary-title">Borçlarım</div>
-          <div class="summary-val" id="debtGiveVal" style="color:var(--red);">...</div>
+        <div class="summary-card debt-give clickable" id="cardDebtGive" data-privacy-key="debtGive" data-privacy-title="Borçlarım">
+          <div class="summary-title" id="lblDebtGiveTitle">BORÇLARIM (ALDIKLARIM)</div>
+          <div class="summary-val masked" id="debtGiveVal" style="color:var(--red);">••••••</div>
         </div>
-        <div class="summary-card debt-get" id="cardDebtGet" data-privacy-key="debtGet" data-privacy-title="Alacaklarım">
-          <div class="summary-title">Alacaklarım</div>
-          <div class="summary-val" id="debtGetVal" style="color:var(--green);">...</div>
+        <div class="summary-card debt-get clickable" id="cardDebtGet" data-privacy-key="debtGet" data-privacy-title="Alacaklarım">
+          <div class="summary-title" id="lblDebtGetTitle">ALACAKLARIM (VERDİKLERİM)</div>
+          <div class="summary-val masked" id="debtGetVal" style="color:var(--green);">••••••</div>
         </div>
       </div>
 
@@ -281,25 +283,25 @@
     </div>
   </div>
 
-  <!-- BORÇ KAYIT MODALI -->
+  <!-- BORÇ KAYIT MODALI (OLD\4 ile birebir) -->
   <div class="modal" id="modalDebt" role="dialog" aria-modal="true">
     <div class="modal-content">
-      <h3 class="modal-title">Borç / Alacak Ekle</h3>
+      <h3 class="modal-title">Yeni Borç / Alacak Ekle</h3>
       <div class="type-switcher" id="debtTypeSwitcher">
-        <button type="button" class="type-btn active" data-dtype="debt">Borç Aldım (Borcum)</button>
-        <button type="button" class="type-btn" data-dtype="credit">Borç Verdim (Alacağım)</button>
+        <button type="button" class="type-btn active" data-dtype="debt">Borç Aldım</button>
+        <button type="button" class="type-btn" data-dtype="credit">Borç Verdim</button>
       </div>
       <div class="form-group">
-        <label for="mDebtPerson">Kişi / Kurum</label>
-        <input type="text" id="mDebtPerson" class="form-input" placeholder="örn: Ahmet" autocomplete="off">
+        <label for="mDebtPerson" id="lblDebtPerson">Kimden Borç Aldım</label>
+        <input type="text" id="mDebtPerson" class="form-input" placeholder="örn: Kardeşim, Ahmet" autocomplete="off">
       </div>
       <div class="form-group">
         <label for="mDebtDate">Tarih</label>
         <input type="date" id="mDebtDate" class="form-input">
       </div>
       <div class="form-group">
-        <label for="mDebtAmount">Tutar (€)</label>
-        <input type="text" id="mDebtAmount" class="form-input" inputmode="decimal" placeholder="örn: 250,00">
+        <label for="mDebtAmount">Toplam Tutar (€)</label>
+        <input type="text" id="mDebtAmount" class="form-input" inputmode="decimal" placeholder="örn: 1.000,00 €">
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-submit" id="btnDebtSubmit">Kaydet</button>

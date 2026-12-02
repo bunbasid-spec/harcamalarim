@@ -24,6 +24,59 @@
 }
 .month-banner-pill strong { text-decoration: underline; }
 
+/* BORÇLAR BAŞLIK & AKTİF/ARŞİV GEÇİŞİ */
+.debts-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+  margin-bottom: 16px;
+}
+.debts-page-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+}
+.filter-pill-switch {
+  display: flex;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+  height: 36px;
+}
+.fp-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 16px;
+  min-width: 68px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.fp-btn#btnDebtActive.active { background: var(--orange); color: #0f172a; }
+.fp-btn#btnDebtArchive.active { background: var(--accent); color: #0f172a; }
+
+.acc-row {
+  display: grid;
+  grid-template-columns: 105px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+}
+.acc-row:last-child { border-bottom: none; }
+.acc-date { color: var(--text-dim); white-space: nowrap; }
+.acc-note { color: var(--text); text-align: left; }
+.acc-amount { font-weight: 600; text-align: right; white-space: nowrap; }
+
 /* ÖZET KARTLARI (2.html ile birebir) */
 .summary-grid {
   display: grid;

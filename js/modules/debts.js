@@ -5,6 +5,7 @@ import { AppState } from "../state.js";
 import {
   esc,
   parseAmountToNum,
+  formatNum,
   formatCurrency,
   formatAmount,
   formatAmountForInput,
@@ -17,6 +18,37 @@ import { showToast, openModal, closeModal, openCenterModal, closeCenterModal, cl
 
 let modalDebtType = "debt";
 let isSubmitting = false;
+
+function calculateDurationText(startDateStr, endDateStr) {
+  if (!startDateStr) return "";
+  const sParts = String(startDateStr).trim().split(".");
+  if (sParts.length !== 3) return "";
+  const start = new Date(parseInt(sParts[2], 10), parseInt(sParts[1], 10) - 1, parseInt(sParts[0], 10));
+  let end = new Date();
+  if (endDateStr) {
+    const eParts = String(endDateStr).trim().split(".");
+    if (eParts.length === 3) {
+      end = new Date(parseInt(eParts[2], 10), parseInt(eParts[1], 10) - 1, parseInt(eParts[0], 10));
+    }
+  }
+  if (end < start) return "(0 gün)";
+  let years = end.getFullYear() - start.getFullYear();
+  let months = end.getMonth() - start.getMonth();
+  let days = end.getDate() - start.getDate();
+  if (days < 0) {
+    months -= 1;
+    days += new Date(end.getFullYear(), end.getMonth(), 0).getDate();
+  }
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+  const totalMonths = years * 12 + months;
+  const parts = [];
+  if (totalMonths > 0) parts.push(`${totalMonths} ay`);
+  if (days > 0 || totalMonths === 0) parts.push(`${days} gün`);
+  return `(${parts.join(" ")})`;
+}
 
 export async function loadDebtsData(silent = false) {
   try {
@@ -40,11 +72,32 @@ export function syncDebtsTopBar() {
   const arcBtn = document.getElementById("btnDebtArchive");
   if (actBtn) actBtn.classList.toggle("active", !AppState.debtsArchive);
   if (arcBtn) arcBtn.classList.toggle("active", AppState.debtsArchive);
+
+  const netLbl = document.getElementById("lblDebtNetTitle");
+  const giveLbl = document.getElementById("lblDebtGiveTitle");
+  const getLbl = document.getElementById("lblDebtGetTitle");
+  if (netLbl) netLbl.textContent = AppState.debtsArchive ? "NET KAPANAN DURUM" : "NET BORÇ / ALACAK DURUMU";
+  if (giveLbl) giveLbl.innerHTML = AppState.debtsArchive ? "KAPATTIĞIM<br>BORÇLAR" : "BORÇLARIM (ALDIKLARIM)";
+  if (getLbl) getLbl.innerHTML = AppState.debtsArchive ? "TAHSİL ETTİĞİM<br>ALACAKLAR" : "ALACAKLARIM (VERDİKLERİM)";
 }
 
 export function updateDebtsMaskedDisplay() {
   const d = AppState.debtsData;
   if (!d) return;
+
+  const netEl = document.getElementById("debtNetVal");
+  if (netEl) {
+    if (AppState.maskedState.debtNet) {
+      netEl.textContent = "••••••";
+      netEl.classList.add("masked");
+      netEl.style.color = "";
+    } else {
+      const valStr = d.netBalance != null ? String(d.netBalance) : "€0,00";
+      netEl.textContent = formatAmount(valStr);
+      netEl.classList.remove("masked");
+      netEl.style.color = valStr.includes("-") ? "var(--red)" : "var(--green)";
+    }
+  }
 
   const setMask = (elId, key, val, color) => {
     const el = document.getElementById(elId);
@@ -52,25 +105,20 @@ export function updateDebtsMaskedDisplay() {
     if (AppState.maskedState[key]) {
       el.textContent = "••••••";
       el.classList.add("masked");
-      el.style.color = "";
     } else {
       el.textContent = formatAmount(val);
       el.classList.remove("masked");
-      if (color) el.style.color = color;
-      else {
-        const n = parseAmountToNum(val);
-        el.style.color = n < 0 ? "var(--red)" : n > 0 ? "var(--green)" : "var(--text)";
-      }
+      el.style.color = color;
     }
   };
 
-  setMask("debtNetVal", "debtNet", d.netBalance || 0, null);
   setMask("debtGiveVal", "debtGive", d.totalDebt || 0, "var(--red)");
   setMask("debtGetVal", "debtGet", d.totalCredit || 0, "var(--green)");
 }
 
 export function renderDebtsDashboard(data) {
   AppState.debtsData = data;
+  syncDebtsTopBar();
   updateDebtsMaskedDisplay();
   renderDebtsList();
 }
@@ -95,56 +143,51 @@ export function renderDebtsList() {
   }
 
   const tab = AppState.activeDebtTab;
-  let raw = [];
-  if (tab === "debt") raw = d.debts || [];
-  else if (tab === "credit") raw = d.credits || [];
-  else raw = d.history || [];
-
-  if (AppState.isSearchActiveDebts && AppState.searchQueryDebts) {
-    const q = AppState.searchQueryDebts.toLowerCase();
-    raw = raw.filter((item) =>
-      `${item.person || ""} ${item.date || ""} ${item.amount || ""} ${item.remainingAmount || ""} ${item.type || ""}`
-        .toLowerCase()
-        .includes(q)
-    );
-    let sum = 0;
-    raw.forEach((it) => {
-      sum += parseAmountToNum(it.remainingAmount || it.amount || 0);
-    });
-    if (badge) {
-      badge.textContent = `(${raw.length}) ${formatCurrency(sum, "€")}`;
-      badge.style.display = "inline-block";
-    }
-  } else if (badge) {
-    badge.style.display = "none";
-  }
-
-  if (!raw.length) {
-    container.innerHTML = `<div class="empty">${AppState.isSearchActiveDebts ? "Aramaya uygun kayıt bulunamadı." : "Kayıt bulunamadı."}</div>`;
-    return;
-  }
-
-  // Tarihe göre yeniden eskiye sıralama
-  const items = [...raw].sort((a, b) => {
-    const da = AppState.debtsArchive ? (a.closeDate || a.date) : a.date;
-    const db = AppState.debtsArchive ? (b.closeDate || b.date) : b.date;
-    return parseDateToTimestamp(db, false) - parseDateToTimestamp(da, false) || (b.rowIndex || 0) - (a.rowIndex || 0);
-  });
+  const isArchive = AppState.debtsArchive;
 
   if (tab === "history") {
-    container.innerHTML = items.map((h) => {
-      const isRepayment = String(h.type || "").toLowerCase().includes("geri ödeme");
+    let history = [...(d.history || [])];
+    if (AppState.isSearchActiveDebts && AppState.searchQueryDebts) {
+      const q = AppState.searchQueryDebts.toLowerCase();
+      history = history.filter((item) =>
+        `${item.person || ""} ${item.note || item.type || ""} ${item.amount || ""} ${item.date || ""}`
+          .toLowerCase()
+          .includes(q)
+      );
+      const sum = history.reduce((acc, it) => acc + parseAmountToNum(it.amount || 0), 0);
+      if (badge) {
+        badge.textContent = `(${history.length}) ${formatCurrency(sum, "€")}`;
+        badge.style.display = "inline-block";
+      }
+    } else if (badge) {
+      badge.style.display = "none";
+    }
+
+    history.sort((a, b) => parseDateToTimestamp(b.date, false) - parseDateToTimestamp(a.date, false));
+    if (!history.length) {
+      container.innerHTML = `<div class="empty">Kayıt bulunamadı.</div>`;
+      return;
+    }
+
+    container.innerHTML = history.map((h) => {
+      const noteText = h.note || h.type || "";
+      const isRepayment = noteText.toLowerCase().includes("geri ödeme");
+      const itemColor = noteText.includes("Borç Alma")
+        ? "var(--red)"
+        : noteText.includes("Borç Verme")
+          ? "var(--accent)"
+          : "var(--green)";
+
       const cardHtml = `
         <div class="item-card">
           <div class="item-left">
             <div class="name">${esc(h.person || "Bilinmeyen")}</div>
-            <div class="sub">${esc(h.date || "")}${h.type ? " • " + esc(h.type) : ""}</div>
+            <div class="sub">${esc(h.date || "")}${noteText ? " • " + esc(noteText) : ""}</div>
           </div>
-          <div class="item-right" style="color:${isRepayment ? "var(--green)" : "var(--text)"};">
-            ${esc(formatAmount(h.amount))}
-          </div>
+          <div class="item-right" style="color:${itemColor};">${esc(formatAmount(h.amount))}</div>
         </div>
       `;
+
       if (!isRepayment) {
         return `<div class="row-wrapper">${cardHtml}</div>`;
       }
@@ -161,48 +204,103 @@ export function renderDebtsList() {
     return;
   }
 
+  let rawItems = tab === "debt" ? (d.debts || []) : (d.credits || []);
+  if (AppState.isSearchActiveDebts && AppState.searchQueryDebts) {
+    const q = AppState.searchQueryDebts.toLowerCase();
+    rawItems = rawItems.filter((item) =>
+      `${item.person || ""} ${item.totalAmount || item.amount || ""} ${item.remainingAmount || ""} ${item.date || ""}`
+        .toLowerCase()
+        .includes(q)
+    );
+    const sum = rawItems.reduce((acc, it) => acc + parseAmountToNum(isArchive ? (it.totalAmount || it.amount) : it.remainingAmount), 0);
+    if (badge) {
+      badge.textContent = `(${rawItems.length}) ${formatCurrency(sum, "€")}`;
+      badge.style.display = "inline-block";
+    }
+  } else if (badge) {
+    badge.style.display = "none";
+  }
+
+  if (!rawItems.length) {
+    container.innerHTML = `<div class="empty">Kayıt bulunamadı.</div>`;
+    return;
+  }
+
   const isDebt = tab === "debt";
-  const color = isDebt ? "var(--red)" : "var(--green)";
+  const mainColor = isDebt ? "var(--red)" : "var(--green)";
+  const initialLabel = isDebt ? "Borç Alındı" : "Borç Verildi";
+  const initialColor = isDebt ? "var(--red)" : "var(--green)";
+  const paymentColor = isDebt ? "var(--green)" : "var(--red)";
 
-  container.innerHTML = items.map((it) => {
-    const rem = it.remainingAmount || it.amount;
-    const totalSub = (it.paidAmount && parseAmountToNum(it.paidAmount) > 0)
-      ? `<div class="sub-eur">Toplam: ${esc(formatAmount(it.amount))} • Ödenen: ${esc(formatAmount(it.paidAmount))}</div>`
-      : "";
-    const dateSub = AppState.debtsArchive && it.closeDate ? `Kapanış: ${esc(it.closeDate)}` : esc(it.date || "");
+  container.innerHTML = rawItems.map((it) => {
+    const total = formatAmount(it.totalAmount != null ? it.totalAmount : it.amount);
+    const rem = formatAmount(it.remainingAmount != null ? it.remainingAmount : (it.totalAmount || it.amount));
+    const paid = formatAmount(it.paidAmount || 0);
+    const durationText = isArchive
+      ? calculateDurationText(it.date, it.closeDate)
+      : calculateDurationText(it.date, null);
 
-    const cardHtml = `
-      <div class="item-card">
-        <div class="item-left">
-          <div class="name">${esc(it.person || "İsimsiz")}</div>
-          <div class="sub">${dateSub}</div>
-        </div>
-        <div class="item-right" style="color:${color};">
-          ${esc(formatAmount(rem))}
-          ${totalSub}
-        </div>
+    let histHtml = `
+      <div class="acc-row">
+        <span class="acc-date">📅 ${esc(it.date || "")}</span>
+        <span class="acc-note">${initialLabel}</span>
+        <span class="acc-amount" style="color:${initialColor};">${esc(total)}</span>
       </div>
     `;
-
-    if (AppState.debtsArchive) {
-      return `
-        <div class="swipe-container" data-drow="${it.rowIndex}">
-          <div class="swipe-actions" style="width:75px;">
-            <button type="button" class="swipe-btn delete" data-dact="del" data-type="${tab}" data-row="${it.rowIndex}">Sil</button>
-          </div>
-          ${cardHtml}
-        </div>
-      `;
+    if (it.history && it.history.length > 0) {
+      it.history
+        .filter((h) => String(h.note || "").includes("Geri Ödeme"))
+        .forEach((h) => {
+          histHtml += `
+            <div class="acc-row">
+              <span class="acc-date">📅 ${esc(h.date || "")}</span>
+              <span class="acc-note">Geri Ödeme</span>
+              <span class="acc-amount" style="color:${paymentColor};">${esc(formatAmount(h.amount))}</span>
+            </div>
+          `;
+        });
     }
+
+    const archiveCloseHtml = (isArchive && it.closeDate) ? `
+      <div class="acc-row" style="color:var(--text-dim); border-top:1px dashed rgba(255,255,255,0.08); margin-top:4px; padding-top:4px;">
+        <span class="acc-date">📅 ${esc(it.closeDate)}</span>
+        <span class="acc-note" style="color:var(--text-dim);">Kapanma Tarihi</span>
+        <span class="acc-amount" style="color:var(--text-dim);">Kapandı</span>
+      </div>
+    ` : "";
+
+    const actionsHtml = !isArchive
+      ? `<div class="swipe-actions" style="width:225px;">
+          <button type="button" class="swipe-btn pay" data-dact="pay" data-type="${tab}" data-row="${it.rowIndex}" data-person="${esc(it.person || "")}">Ödeme</button>
+          <button type="button" class="swipe-btn close" data-dact="arc" data-type="${tab}" data-row="${it.rowIndex}">Kapat</button>
+          <button type="button" class="swipe-btn delete" data-dact="del" data-type="${tab}" data-row="${it.rowIndex}">Sil</button>
+        </div>`
+      : `<div class="swipe-actions" style="width:75px;">
+          <button type="button" class="swipe-btn delete" data-dact="del" data-type="${tab}" data-row="${it.rowIndex}">Sil</button>
+        </div>`;
 
     return `
       <div class="swipe-container" data-drow="${it.rowIndex}">
-        <div class="swipe-actions" style="width:225px;">
-          <button type="button" class="swipe-btn pay" data-dact="pay" data-type="${tab}" data-row="${it.rowIndex}" data-person="${esc(it.person || "")}">Ödeme</button>
-          <button type="button" class="swipe-btn archive" data-dact="arc" data-type="${tab}" data-row="${it.rowIndex}">Arşiv</button>
-          <button type="button" class="swipe-btn delete" data-dact="del" data-type="${tab}" data-row="${it.rowIndex}">Sil</button>
+        ${actionsHtml}
+        <div class="item-card" data-dacc="acc-debt-${it.rowIndex}">
+          <div class="item-left">
+            <div class="name"><span style="font-size:10px; color:var(--text-dim); margin-right:4px;">▼</span>${esc(it.person || "İsimsiz")} <span style="font-weight:normal; font-size:12px; color:var(--text-dim);">&nbsp;/&nbsp;${esc(durationText)}</span></div>
+            <div class="sub">${isArchive ? `${esc(it.date || "")} • Kapanış: ${esc(it.closeDate || "")}` : `${esc(it.date || "")} • ${isDebt ? "Alınan" : "Verilen"}: ${esc(total)}`}</div>
+          </div>
+          <div class="item-right" style="color:${mainColor};">
+            ${esc(isArchive ? total : rem)}
+            <div class="sub-eur">${isArchive ? "Kapandı" : `${isDebt ? "Ödenen" : "Alınan"}: ${esc(paid)}`}</div>
+          </div>
         </div>
-        ${cardHtml}
+        <div class="accordion-body" id="acc-debt-${it.rowIndex}">
+          <div style="font-size:11px; font-weight:700; color:var(--text-dim); margin-bottom:6px; text-transform:uppercase;">İşlem Geçmişi</div>
+          ${histHtml}
+          ${archiveCloseHtml}
+          <div class="acc-row" style="margin-top:6px; padding-top:6px; border-top:1px solid var(--border); font-weight:bold;">
+            <span style="grid-column:span 2;">${isArchive ? "Kapanan Tutar" : "Kalan Tutar"}</span>
+            <span class="acc-amount" style="color:${mainColor};">${esc(isArchive ? total : rem)}</span>
+          </div>
+        </div>
       </div>
     `;
   }).join("");
@@ -233,6 +331,8 @@ export function openDebtAddModal() {
   document.querySelectorAll("#debtTypeSwitcher [data-dtype]").forEach((b) => {
     b.classList.toggle("active", b.getAttribute("data-dtype") === modalDebtType);
   });
+  const lbl = document.getElementById("lblDebtPerson");
+  if (lbl) lbl.textContent = modalDebtType === "debt" ? "Kimden Borç Aldım" : "Kime Borç Verdim";
   document.getElementById("mDebtPerson").value = "";
   document.getElementById("mDebtDate").value = getLocalTodayISO();
   document.getElementById("mDebtAmount").value = "";
@@ -240,7 +340,9 @@ export function openDebtAddModal() {
 }
 
 function openPaymentModal(debtType, rowIndex, personName) {
-  document.getElementById("lblPaymentTitle").textContent = `Ödeme Ekle • ${personName}`;
+  document.getElementById("lblPaymentTitle").textContent = debtType === "debt"
+    ? `${personName} İçin Ödeme Ekle`
+    : `${personName} İçin Tahsilat Ekle`;
   document.getElementById("payDebtType").value = debtType;
   document.getElementById("payRowIndex").value = String(rowIndex);
   document.getElementById("payPersonName").value = personName;
@@ -302,10 +404,10 @@ export function initDebtsModule() {
       const isMasked = !!AppState.maskedState[key];
       openCenterModal(`
         <h3>${esc(title)}</h3>
-        <p>Açılışta nasıl görünsün?</p>
+        <p>Bu kart açılışta nasıl başlasın?</p>
         <div class="copts">
-          <button type="button" class="copt${isMasked ? " cur" : ""}" id="dPrivH">🙈 Varsayılan Gizli</button>
-          <button type="button" class="copt${!isMasked ? " cur" : ""}" id="dPrivS">👁️ Varsayılan Açık</button>
+          <button type="button" class="copt${!isMasked ? " cur" : ""}" id="dPrivS">👁️ Açık Başlasın</button>
+          <button type="button" class="copt${isMasked ? " cur" : ""}" id="dPrivH">🔒 Gizli Başlasın (••••••)</button>
         </div>
         <button type="button" class="cclose" id="dPrivX">Vazgeç</button>
       `);
@@ -321,7 +423,7 @@ export function initDebtsModule() {
       document.getElementById("dPrivH").onclick = () => save(true);
       document.getElementById("dPrivS").onclick = () => save(false);
       document.getElementById("dPrivX").onclick = closeCenterModal;
-    }, 480);
+    }, 500);
   });
   const cancel = () => clearTimeout(lpTimer);
   grid.addEventListener("pointermove", cancel);
@@ -336,82 +438,97 @@ export function initDebtsModule() {
     updateDebtsMaskedDisplay();
   });
 
-  // Liste aksiyonları
-  document.getElementById("debtsListContainer").addEventListener("click", (e) => {
+  // Liste tıklama (Akordeon detay) + Swipe butonları
+  const listEl = document.getElementById("debtsListContainer");
+  listEl.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-dact]");
-    if (!btn) return;
-    const act = btn.getAttribute("data-dact");
-    const rowIdx = parseInt(btn.getAttribute("data-row"), 10);
-    const dtype = btn.getAttribute("data-type");
+    if (btn) {
+      const act = btn.getAttribute("data-dact");
+      const rowIdx = parseInt(btn.getAttribute("data-row"), 10);
+      const dtype = btn.getAttribute("data-type");
 
-    if (act === "pay") {
-      openPaymentModal(dtype, rowIdx, btn.getAttribute("data-person") || "");
-    } else if (act === "arc") {
-      openCenterModal(`
-        <h3>Arşive Taşınsın mı?</h3>
-        <p>Bu kayıt kapandı olarak arşive taşınacak.</p>
-        <div class="copts"><button type="button" class="copt cur" id="btnArcYes">Arşive Taşı</button></div>
-        <button type="button" class="cclose" id="btnArcNo">Vazgeç</button>
-      `);
-      document.getElementById("btnArcNo").onclick = () => { closeCenterModal(); closeAllSwipes(); };
-      document.getElementById("btnArcYes").onclick = async () => {
-        closeCenterModal();
-        try {
-          await apiPost({ action: "archiveDebt", debtType: dtype, rowIndex: rowIdx });
-          showToast("Arşive taşındı");
-          await loadDebtsData();
-        } catch (err) {
-          showToast(err.message || "İşlem başarısız");
-        }
-      };
-    } else if (act === "del") {
-      openCenterModal(`
-        <h3>Kayıt Silinsin mi?</h3>
-        <p>Bu borç/alacak kaydı kalıcı olarak silinecek.</p>
-        <div class="copts"><button type="button" class="copt danger" id="btnDelDYes">Sil</button></div>
-        <button type="button" class="cclose" id="btnDelDNo">Vazgeç</button>
-      `);
-      document.getElementById("btnDelDNo").onclick = () => { closeCenterModal(); closeAllSwipes(); };
-      document.getElementById("btnDelDYes").onclick = async () => {
-        closeCenterModal();
-        try {
-          await apiPost({
-            action: "deleteDebt",
-            debtType: dtype,
-            rowIndex: rowIdx,
-            isArchive: AppState.debtsArchive
-          });
-          showToast("Kayıt silindi");
-          await loadDebtsData();
-        } catch (err) {
-          showToast(err.message || "Silinemedi");
-        }
-      };
-    } else if (act === "hedit") {
-      const h = (AppState.debtsData?.history || []).find((x) => x.rowIndex === rowIdx);
-      if (h) openEditHistoryModal(h);
-    } else if (act === "hundo") {
-      openCenterModal(`
-        <h3>Ödeme Geri Alınsın mı?</h3>
-        <p>Bu ödeme işlemi geçmişten silinip borç bakiyesine geri eklenecek.</p>
-        <div class="copts"><button type="button" class="copt danger" id="btnUndoYes">Geri Al</button></div>
-        <button type="button" class="cclose" id="btnUndoNo">Vazgeç</button>
-      `);
-      document.getElementById("btnUndoNo").onclick = () => { closeCenterModal(); closeAllSwipes(); };
-      document.getElementById("btnUndoYes").onclick = async () => {
-        closeCenterModal();
-        try {
-          await apiPost({ action: "deleteHistoryEntry", rowIndex: rowIdx });
-          showToast("Ödeme geri alındı");
-          await loadDebtsData();
-        } catch (err) {
-          showToast(err.message || "Geri alınamadı");
-        }
-      };
+      if (act === "pay") {
+        openPaymentModal(dtype, rowIdx, btn.getAttribute("data-person") || "");
+      } else if (act === "arc") {
+        openCenterModal(`
+          <h3>Arşive Taşınsın mı?</h3>
+          <p>Bu kayıt kapandı olarak arşive taşınacak.</p>
+          <div class="copts"><button type="button" class="copt cur" id="btnArcYes">Arşive Taşı</button></div>
+          <button type="button" class="cclose" id="btnArcNo">Vazgeç</button>
+        `);
+        document.getElementById("btnArcNo").onclick = () => { closeCenterModal(); closeAllSwipes(); };
+        document.getElementById("btnArcYes").onclick = async () => {
+          closeCenterModal();
+          try {
+            await apiPost({ action: "archiveDebt", debtType: dtype, rowIndex: rowIdx });
+            showToast("Arşive taşındı");
+            await loadDebtsData();
+          } catch (err) {
+            showToast(err.message || "İşlem başarısız");
+          }
+        };
+      } else if (act === "del") {
+        openCenterModal(`
+          <h3>Kayıt Silinsin mi?</h3>
+          <p>Bu borç/alacak kaydı kalıcı olarak silinecek.</p>
+          <div class="copts"><button type="button" class="copt danger" id="btnDelDYes">Sil</button></div>
+          <button type="button" class="cclose" id="btnDelDNo">Vazgeç</button>
+        `);
+        document.getElementById("btnDelDNo").onclick = () => { closeCenterModal(); closeAllSwipes(); };
+        document.getElementById("btnDelDYes").onclick = async () => {
+          closeCenterModal();
+          try {
+            await apiPost({
+              action: "deleteDebt",
+              debtType: dtype,
+              rowIndex: rowIdx,
+              isArchive: AppState.debtsArchive
+            });
+            showToast("Kayıt silindi");
+            await loadDebtsData();
+          } catch (err) {
+            showToast(err.message || "Silinemedi");
+          }
+        };
+      } else if (act === "hedit") {
+        const h = (AppState.debtsData?.history || []).find((x) => x.rowIndex === rowIdx);
+        if (h) openEditHistoryModal(h);
+      } else if (act === "hundo") {
+        openCenterModal(`
+          <h3>Ödeme Geri Alınsın mı?</h3>
+          <p>Bu ödeme işlemi geçmişten silinip borç bakiyesine geri eklenecek.</p>
+          <div class="copts"><button type="button" class="copt danger" id="btnUndoYes">Geri Al</button></div>
+          <button type="button" class="cclose" id="btnUndoNo">Vazgeç</button>
+        `);
+        document.getElementById("btnUndoNo").onclick = () => { closeCenterModal(); closeAllSwipes(); };
+        document.getElementById("btnUndoYes").onclick = async () => {
+          closeCenterModal();
+          try {
+            await apiPost({ action: "deleteHistoryEntry", rowIndex: rowIdx });
+            showToast("Ödeme geri alındı");
+            await loadDebtsData();
+          } catch (err) {
+            showToast(err.message || "Geri alınamadı");
+          }
+        };
+      }
+      return;
     }
+
+    // Akordeon aç/kapa (OLD\4 ile birebir)
+    const card = e.target.closest("[data-dacc]");
+    if (!card) return;
+    const swc = card.closest(".swipe-container");
+    if (swc && (swc.dataset.justSwiped || swc.classList.contains("swiped"))) return;
+    const accId = card.getAttribute("data-dacc");
+    const acc = document.getElementById(accId);
+    if (!acc) return;
+    const wasOpen = acc.classList.contains("open");
+    listEl.querySelectorAll(".accordion-body").forEach((el) => el.classList.remove("open"));
+    if (!wasOpen) acc.classList.add("open");
   });
 
-  // Borç ekle modalı
+  // Borç ekle modalı tür seçimi
   document.getElementById("debtTypeSwitcher").addEventListener("click", (e) => {
     const b = e.target.closest("[data-dtype]");
     if (!b) return;
@@ -419,6 +536,8 @@ export function initDebtsModule() {
     document.querySelectorAll("#debtTypeSwitcher [data-dtype]").forEach((x) => {
       x.classList.toggle("active", x === b);
     });
+    const lbl = document.getElementById("lblDebtPerson");
+    if (lbl) lbl.textContent = modalDebtType === "debt" ? "Kimden Borç Aldım" : "Kime Borç Verdim";
   });
 
   document.getElementById("btnDebtSubmit").onclick = async () => {
