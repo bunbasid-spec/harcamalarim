@@ -715,6 +715,26 @@
 .cal-item-primary-amt { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
 .cal-item-secondary-amt { font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
 
+.template-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.template-item input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--purple);
+  margin-right: 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
 .template-tag {
   font-size: 10px;
   font-weight: 700;

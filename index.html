@@ -218,7 +218,7 @@
         </svg>
       </button>
     </div>
-    <button type="button" class="bn-item" id="bn-reports" data-nav="reports" style="--c:var(--green);">
+    <button type="button" class="bn-item" id="bn-reports" data-nav="reports" style="--c:var(--purple);">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"/>
         <path d="M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z"/>
@@ -226,7 +226,7 @@
       </svg>
       <span>Raporlar</span>
     </button>
-    <button type="button" class="bn-item" id="bn-projects" data-nav="projects" style="--c:var(--purple);">
+    <button type="button" class="bn-item" id="bn-projects" data-nav="projects" style="--c:var(--green);">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M9 4h3l2 2h5a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2"/>
         <path d="M17 17v2a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2h2"/>
@@ -331,18 +331,17 @@
     </div>
   </div>
 
-  <!-- ŞABLON AKTARIM MODALI -->
+  <!-- ŞABLON AKTARIM MODALI (OLD\2 ile birebir) -->
   <div class="modal" id="modalTemplate" role="dialog" aria-modal="true">
     <div class="modal-content">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 class="modal-title" style="margin:0;">Kayıtları Aktar</h3>
-        <button type="button" class="chip" id="btnTemplateToggleAll">Tümünü Seç/Kaldır</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 class="modal-title" id="lblLastMonthTitle" style="margin:0;">Kayıtları Aktar</h3>
+        <button type="button" id="btnTemplateToggleAll" style="background:transparent; border:none; color:var(--accent); font-size:12px; font-weight:700; cursor:pointer;">Tümünü Seç / Kaldır</button>
       </div>
-      <p id="lblTemplateSource" style="font-size:12px; color:var(--text-dim); margin-bottom:12px;">Geçen aydan aktarılacak kayıtlar:</p>
-      <div id="templateItemsList" style="max-height:55vh; overflow-y:auto;"></div>
+      <div id="templateItemsList" style="max-height:50vh; overflow-y:auto; margin-bottom:14px;"></div>
       <div class="modal-actions">
-        <button type="button" class="btn-submit" id="btnTemplateSubmit">Seçilenleri Aktar</button>
-        <button type="button" class="btn-cancel" data-close-modal="modalTemplate">Kapat</button>
+        <button type="button" class="btn-submit" id="btnTemplateSubmit" style="background:var(--purple); color:#fff;">Seçilenleri Ekle</button>
+        <button type="button" class="btn-cancel" data-close-modal="modalTemplate">Vazgeç</button>
       </div>
     </div>
   </div>

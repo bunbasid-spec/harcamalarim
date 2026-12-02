@@ -762,57 +762,138 @@ function askDeleteBudgetItem(type, rowIndex) {
   };
 }
 
-/* ---------- GEÇEN AYDAN ŞABLON AKTARIMI ---------- */
-export async function openLastMonthTemplateModal() {
-  const listEl = document.getElementById("templateItemsList");
-  const srcEl = document.getElementById("lblTemplateSource");
-  const targetSheet = AppState.activeSheet === "Gelecek Ay" ? "Gelecek Ay" : "Mevcut Ay";
+/* ---------- GEÇEN AYDAN / MEVCUT AYDAN ŞABLON AKTARIMI (OLD\2 ile birebir) ---------- */
+function getTemplateDayNum(it) {
+  if (it.date && String(it.date).trim() !== "") {
+    const p = String(it.date).trim().split(".");
+    if (p.length === 3) return parseInt(p[0], 10) || 99;
+  }
+  const match = String(it.merchant || "").match(/\((\d{1,2})\.(\d{1,2})\)/);
+  if (match) return parseInt(match[1], 10) || 99;
+  return 99;
+}
 
+export async function openLastMonthTemplateModal() {
+  const currentActiveSheet = AppState.activeSheet || "Mevcut Ay";
+  if (currentActiveSheet !== "Mevcut Ay" && currentActiveSheet !== "Gelecek Ay") {
+    openCenterModal(`
+      <h3>Aktarım Yapılamaz</h3>
+      <p>Geçmiş aylara kayıt aktarımı yapılamaz. Lütfen 'Mevcut Ay' veya 'Gelecek Ay' sayfasına geçin.</p>
+      <button type="button" class="cclose" id="btnTplWarnClose">Tamam</button>
+    `);
+    document.getElementById("btnTplWarnClose").onclick = closeCenterModal;
+    return;
+  }
+
+  const listEl = document.getElementById("templateItemsList");
+  const titleEl = document.getElementById("lblLastMonthTitle");
+  const submitBtn = document.getElementById("btnTemplateSubmit");
+
+  const now = new Date();
+  const currentMonthText = `${now.getFullYear()} ${TR_MONTH_NAMES[now.getMonth()]}`;
+  const pastMonthsList = (AppState.availableSheets || []).filter((s) => s !== "Mevcut Ay" && s !== "Gelecek Ay");
+  const latestArchivedMonth = pastMonthsList.length > 0
+    ? pastMonthsList[0]
+    : (Storage.get(LS_KEYS.TEMPLATE_NAME, "Geçen Ay"));
+
+  if (currentActiveSheet === "Gelecek Ay") {
+    titleEl.textContent = `${currentMonthText} Kayıtları`;
+    submitBtn.textContent = "Seçilenleri Gelecek Ay'a Ekle";
+  } else {
+    titleEl.textContent = `${latestArchivedMonth} Kayıtları`;
+    submitBtn.textContent = "Seçilenleri Mevcut Ay'a Ekle";
+  }
+
+  listEl.innerHTML = `<div class="empty">Kayıtlar yükleniyor...</div>`;
   openModal("modalTemplate");
-  listEl.innerHTML = `<div class="empty">Şablon yükleniyor...</div>`;
 
   try {
     let items = [];
-    let sourceLabel = Storage.get(LS_KEYS.TEMPLATE_NAME, "Geçen Ay");
-    if (targetSheet === "Gelecek Ay") {
-      const d = AppState.memoryCache["Mevcut Ay"] || await apiGet("getDashboardData", { sheet: "Mevcut Ay" });
-      sourceLabel = "Mevcut Ay";
-      const pushList = (arr, t) => (arr || []).forEach((x) => items.push({ ...x, type: t }));
-      pushList(d.manualItems, "manual");
-      pushList(d.trItems, "tr");
-      pushList(d.incomeItems, "income");
+    if (currentActiveSheet === "Gelecek Ay") {
+      const data = await apiGet("getDashboardData", { sheet: "Mevcut Ay" });
+      if (data) {
+        (data.manualItems || []).forEach((it) => items.push({ ...it, type: "manual", typeName: "HESAP" }));
+        (data.trItems || []).forEach((it) => items.push({ ...it, type: "tr", typeName: "TR KART" }));
+        (data.incomeItems || []).forEach((it) => items.push({ ...it, type: "income", typeName: "GELİR" }));
+      }
     } else {
       const data = await apiGet("getLastMonthTemplate");
-      items = (data && data.items ? data.items : []).filter((it) => it.type !== "card");
-      if (data && data.lastMonthName) {
-        sourceLabel = data.lastMonthName;
-        Storage.set(LS_KEYS.TEMPLATE_NAME, sourceLabel);
+      if (data && Array.isArray(data.items) && data.items.length > 0) {
+        items = data.items.filter((it) => it.type !== "card").map((it) => ({
+          ...it,
+          typeName: it.typeName || (it.type === "manual" ? "HESAP" : it.type === "tr" ? "TR KART" : "GELİR")
+        }));
+        AppState.loadedTemplateItems = items;
+        Storage.setJSON(LS_KEYS.TEMPLATE_ITEMS, items);
+        if (data.lastMonthName) {
+          Storage.set(LS_KEYS.TEMPLATE_NAME, data.lastMonthName);
+          titleEl.textContent = `${data.lastMonthName} Kayıtları`;
+        }
       }
-      AppState.loadedTemplateItems = items;
-      Storage.setJSON(LS_KEYS.TEMPLATE_ITEMS, items);
     }
 
-    srcEl.textContent = `${sourceLabel} → ${targetSheet} aktarımı:`;
-    if (!items.length) {
-      listEl.innerHTML = `<div class="empty">Aktarılacak kayıt bulunamadı.</div>`;
+    const cleanItems = items.filter((it) => it.type !== "card");
+    if (!cleanItems.length) {
+      listEl.innerHTML = `<div class="empty">Aktarılacak Hesap/TR/Gelir kaydı bulunamadı.</div>`;
+      listEl._tplItems = [];
       return;
     }
 
-    listEl.innerHTML = items.map((it, idx) => `
-      <label style="display:flex; align-items:center; gap:10px; padding:10px; background:var(--bg); border:1px solid var(--border); border-radius:10px; margin-bottom:8px; cursor:pointer;">
-        <input type="checkbox" class="tpl-chk" data-idx="${idx}" checked style="width:18px; height:18px; accent-color:var(--accent);">
-        <div style="flex:1; min-width:0;">
-          <div style="font-size:13px; font-weight:600;">${esc(it.merchant || "Açıklamasız")}</div>
-          <div style="font-size:11px; color:var(--text-dim);">${esc(it.type.toUpperCase())}${it.card ? " • " + esc(it.card) : ""}</div>
-        </div>
-        <div style="font-size:13px; font-weight:700;">${esc(formatAmount(it.amount))}</div>
-      </label>
-    `).join("");
+    const targetSheet = currentActiveSheet === "Gelecek Ay" ? "Gelecek Ay" : "Mevcut Ay";
+    const targetData = AppState.memoryCache[targetSheet] || AppState.currentData || {};
+    const existingNames = new Set();
+    ["manualItems", "trItems", "incomeItems"].forEach((key) => {
+      (targetData[key] || []).forEach((it) => {
+        const clean = String(it.merchant || "").toLowerCase().replace(/\s*\(\d{1,2}\.\d{1,2}\)\s*$/, "").trim();
+        if (clean) existingNames.add(clean);
+      });
+    });
 
-    listEl._tplItems = items;
+    const typePriority = { manual: 1, tr: 2, income: 3 };
+    cleanItems.sort((a, b) => {
+      const pA = typePriority[a.type] || 99;
+      const pB = typePriority[b.type] || 99;
+      if (pA !== pB) return pA - pB;
+      return getTemplateDayNum(a) - getTemplateDayNum(b);
+    });
+
+    listEl.innerHTML = cleanItems.map((item, idx) => {
+      const tagClass = `tag-${item.type}`;
+      let subInfo = item.date ? esc(item.date) : `<span style="color:var(--orange);">⏳ Bekliyor</span>`;
+      if (item.card) subInfo += ` • ${esc(item.card)}`;
+
+      const cleanName = String(item.merchant || "").toLowerCase().replace(/\s*\(\d{1,2}\.\d{1,2}\)\s*$/, "").trim();
+      const isAlreadyExists = existingNames.has(cleanName);
+      const isCheckedAttr = isAlreadyExists ? "" : "checked";
+      const existsBadgeHtml = isAlreadyExists
+        ? `<span style="font-size:10px; font-weight:700; color:var(--orange); background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); padding:2px 6px; border-radius:4px; margin-left:6px; white-space:nowrap;">⚠️</span>`
+        : "";
+      const rowStyle = isAlreadyExists
+        ? ` style="opacity:0.55; border:2px solid rgba(245, 158, 11, 0.5);"`
+        : "";
+
+      return `
+        <label class="template-item"${rowStyle}>
+          <div style="display:flex; align-items:center; min-width:0;">
+            <input type="checkbox" class="tpl-chk" data-idx="${idx}" ${isCheckedAttr}>
+            <div style="min-width:0;">
+              <div style="font-weight:600; font-size:13px; display:flex; align-items:center; flex-wrap:wrap; gap:2px;">
+                <span class="template-tag ${tagClass}">${esc(item.typeName || "KAYIT")}</span>
+                <span>${esc(item.merchant || "Açıklamasız")}</span>
+                ${existsBadgeHtml}
+              </div>
+              <div style="font-size:11px; color:var(--text-dim); margin-top:2px;">${subInfo}</div>
+            </div>
+          </div>
+          <div style="font-weight:700; font-size:14px; white-space:nowrap; margin-left:8px;">${esc(formatAmount(item.amount))}</div>
+        </label>
+      `;
+    }).join("");
+
+    listEl._tplItems = cleanItems;
     listEl._targetSheet = targetSheet;
   } catch (err) {
-    listEl.innerHTML = `<div class="errbox">${esc(err.message || "Şablon yüklenemedi.")}</div>`;
+    listEl.innerHTML = `<div class="errbox" style="color:var(--red);">${esc(err.message || "Veri yüklenirken hata oluştu.")}</div>`;
   }
 }
 
@@ -1005,16 +1086,17 @@ export function initBudgetModule() {
       if (items[idx]) selected.push(items[idx]);
     });
     if (!selected.length) {
-      showToast("En az bir kayıt seçin");
+      showToast("Lütfen aktarmak için en az bir kayıt seçin");
       return;
     }
     const btn = document.getElementById("btnTemplateSubmit");
+    const prevText = btn.textContent;
     btn.disabled = true;
     btn.textContent = "Aktarılıyor...";
     try {
       await apiPost({
         action: "importLastMonthItems",
-        targetSheet,
+        sheet: targetSheet,
         items: selected
       });
       closeModal("modalTemplate");
@@ -1025,7 +1107,7 @@ export function initBudgetModule() {
       showToast(err.message || "Aktarım başarısız");
     } finally {
       btn.disabled = false;
-      btn.textContent = "Seçilenleri Aktar";
+      btn.textContent = prevText;
     }
   };
 }
