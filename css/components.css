@@ -288,6 +288,11 @@
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
 }
+.swipe-container.open .item-card,
+.swipe-container.open .swcard {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
 .item-card.pending-card {
   background: #141d2b !important;
   border: 1px solid var(--border) !important;
@@ -816,8 +821,8 @@
 
 /* PROJELER & GRAFİKLER ORTAK SINIFLARI */
 .hero { background: var(--card-bg); border-radius: 12px; padding: 14px 16px; margin-top: 12px; }
-.proje-head { display: flex; align-items: center; gap: 12px; padding-top: 6px; }
-.proje-title { flex: 1; font-size: 20px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proje-head { display: flex; align-items: center; gap: 12px; padding-top: 6px; min-height: 44px; margin-bottom: 16px; }
+.proje-title { flex: 1; font-size: 20px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; }
 .proje-hbt {
   width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
   border: 1px solid var(--border); background: var(--bg); color: var(--text-dim);
@@ -834,8 +839,8 @@
 .swipe-container .proje-card2 { margin-bottom: 0; }
 .swipe-container.swiped .proje-card2,
 .swipe-container.swiping .proje-card2 { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.proje-ico { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.proje-ico svg { width: 22px; height: 22px; }
+.proje-ico { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.proje-ico svg { width: 26px; height: 26px; }
 .proje-chev { width: 18px; height: 18px; color: var(--text-dim); flex-shrink: 0; }
 .proje-tot {
   display: flex; justify-content: space-between; align-items: center; gap: 10px;

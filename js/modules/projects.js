@@ -102,7 +102,7 @@ function heroCard(segs, total, label, sub, pill) {
   const btn = `<button type="button" class="proje-hbt" data-pact="cm" data-plp="chart" aria-label="${hint}" title="${hint}">${ic(nx[0])}</button>`;
 
   if (cm === "R") {
-    return `<div class="hero" style="margin-top:16px;"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;"><div style="min-width:0;"><div class="summary-title">${label} • toplam harcama</div><div style="font-size:20px;font-weight:700;margin-top:2px;">€${formatNum(total)}</div></div>${btn}</div></div>`;
+    return `<div class="hero" style="margin-top:0;"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;"><div style="min-width:0;"><div class="summary-title">${label} • toplam harcama</div><div style="font-size:20px;font-weight:700;margin-top:2px;">€${formatNum(total)}</div></div>${btn}</div></div>`;
   }
 
   const legend = `<div style="display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:12px;font-size:11px;color:var(--text-dim);">${segs.map((s) => `<span style="display:flex;align-items:center;gap:6px;"><i style="width:8px;height:8px;border-radius:50%;background:${s.col};display:inline-block;"></i>${esc(s.label)}</span>`).join("")}</div>`;
@@ -114,7 +114,7 @@ function heroCard(segs, total, label, sub, pill) {
   } else {
     inner += `<div style="position:relative;margin:6px auto 0;width:200px;height:200px;">${donutSvg(segs, total, 200)}<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;"><div class="summary-title">Toplam harcama</div><div style="font-size:24px;font-weight:700;margin-top:2px;">€${formatNum(total)}</div></div></div>${legend}${pillHtml ? `<div style="text-align:center;margin-top:12px;">${pillHtml}</div>` : ""}`;
   }
-  return `<div class="hero" style="margin-top:16px;">${inner}</div>`;
+  return `<div class="hero" style="margin-top:0;">${inner}</div>`;
 }
 
 export async function loadProjectsData(silent = false) {
@@ -146,7 +146,6 @@ export function handleProjectsPopState() {
     yf = "all";
     cf = null;
     openNoteKey = null;
-    cm = chartDefault;
     renderProjectsView();
     return true;
   }
@@ -468,7 +467,7 @@ export function renderProjectsView() {
             </div>
             <div class="item-right" style="color:var(--red);">-€${formatNum(x.amount)}</div>
           </div>
-          ${hasNote ? `<div class="accordion-body${open ? " open" : ""}"><div class="proje-acc-hdr">Not</div><div class="proje-acc-note">${esc(x.note)}</div></div>` : ""}
+          ${hasNote ? `<div class="accordion-body${open ? " open" : ""}"><div class="proje-acc-note">${esc(x.note)}</div></div>` : ""}
         </div>
       `;
     });
@@ -526,7 +525,6 @@ function bindProjectEvents(root) {
       yf = "all";
       cf = null;
       openNoteKey = null;
-      cm = chartDefault;
       catOpen = catDefault === "open";
       window.history.pushState({ projeDet: true }, "");
       renderProjectsView();
