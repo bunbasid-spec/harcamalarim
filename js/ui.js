@@ -266,20 +266,29 @@ export function initPullToRefresh(onRefresh) {
     const scrollTop = isTimeline && tlList
       ? tlList.scrollTop
       : (window.pageYOffset || document.documentElement.scrollTop || 0);
-    if (scrollTop <= 5 && e.touches[0]) {
+    if (scrollTop <= 1 && e.touches[0]) {
       startY = e.touches[0].clientY;
       pulling = true;
     } else {
       pulling = false;
+      startY = 0;
     }
   }, { passive: true });
 
   document.addEventListener("touchmove", (e) => {
-    if (!pulling || !e.touches[0]) return;
+    if (!pulling || !e.touches[0] || startY === 0) return;
+    const tlView = document.getElementById("viewTimeline");
+    const tlList = document.getElementById("timelineListContainer");
+    if (tlView && tlView.style.display !== "none" && tlList && tlList.scrollTop > 2) {
+      resetPullIndicator();
+      pulling = false;
+      startY = 0;
+      return;
+    }
     const dist = e.touches[0].clientY - startY;
-    if (dist > 18) {
-      const offset = Math.min(72, (dist - 18) * 0.38);
-      const scale = Math.min(1, (dist - 18) / 80);
+    if (dist > 25) {
+      const offset = Math.min(72, (dist - 25) * 0.36);
+      const scale = Math.min(1, (dist - 25) / 95);
       content.style.transform = `translateY(${offset}px)`;
       indicator.style.opacity = String(scale);
       indicator.style.transform = `translateX(-50%) scale(${scale})`;
@@ -288,13 +297,13 @@ export function initPullToRefresh(onRefresh) {
   }, { passive: true });
 
   document.addEventListener("touchend", async (e) => {
-    if (!pulling) return;
+    if (!pulling || startY === 0) return;
     const endY = e.changedTouches[0] ? e.changedTouches[0].clientY : startY;
     const dist = endY - startY;
     pulling = false;
     startY = 0;
 
-    if (dist > 95) {
+    if (dist > 120) {
       content.style.transform = "translateY(56px)";
       indicator.textContent = "↻";
       indicator.classList.add("rotating");

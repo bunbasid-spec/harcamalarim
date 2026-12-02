@@ -142,6 +142,10 @@ button {
   display: flex;
   justify-content: center;
 }
+.top-center.tl-left {
+  justify-content: flex-start;
+  padding-left: 2px;
+}
 
 .mnav {
   display: grid;
@@ -251,7 +255,7 @@ button {
 }
 
 .top-title-pill {
-  font-size: 15px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--text);
 }

@@ -110,6 +110,7 @@ function switchModule(mod) {
 
   // Üst çubuk görünürlüğü ve modu
   const topBar = document.getElementById("topBar");
+  const topCenter = document.getElementById("topCenter");
   const monthNav = document.getElementById("monthNav");
   const topTitle = document.getElementById("topTitle");
   const btnCharts = document.getElementById("btnChartsTop");
@@ -118,6 +119,7 @@ function switchModule(mod) {
   const hideTopBar = mod === "debts" || mod === "reports" || mod === "projects" || mod === "charts";
   topBar.style.display = hideTopBar ? "none" : "grid";
   btnTimeline.classList.toggle("active", mod === "timeline");
+  if (topCenter) topCenter.classList.toggle("tl-left", mod === "timeline");
 
   monthNav.style.display = mod === "budget" ? "grid" : "none";
   topTitle.style.display = mod === "timeline" ? "block" : "none";
