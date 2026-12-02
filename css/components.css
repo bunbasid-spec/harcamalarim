@@ -816,6 +816,42 @@
 
 /* PROJELER & GRAFİKLER ORTAK SINIFLARI */
 .hero { background: var(--card-bg); border-radius: 12px; padding: 14px 16px; margin-top: 12px; }
+.proje-head { display: flex; align-items: center; gap: 12px; padding-top: 6px; }
+.proje-title { flex: 1; font-size: 20px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proje-hbt {
+  width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text-dim);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.proje-hbt svg { width: 18px; height: 18px; }
+.proje-card2 {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px; min-height: 58px; margin-bottom: 8px; cursor: pointer; color: var(--text);
+  position: relative; z-index: 2; transition: transform 0.2s ease-out; touch-action: pan-y;
+}
+.proje-card2.selc { box-shadow: 0 0 0 1.5px var(--accent); }
+.swipe-container .proje-card2 { margin-bottom: 0; }
+.swipe-container.swiped .proje-card2,
+.swipe-container.swiping .proje-card2 { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.proje-ico { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.proje-ico svg { width: 22px; height: 22px; }
+.proje-chev { width: 18px; height: 18px; color: var(--text-dim); flex-shrink: 0; }
+.proje-tot {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: #141d2b; border: 1px solid var(--accent); border-radius: 10px;
+  padding: 10px 14px; margin-bottom: 10px; font-size: 12px; font-weight: 600;
+}
+.proje-tot b { font-weight: 700; font-size: 15px; color: var(--red); white-space: nowrap; }
+.proje-addc {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+  border: 1.5px dashed var(--border); border-radius: 10px; padding: 14px; color: var(--text-dim);
+  font-size: 13px; font-weight: 600; background: transparent; cursor: pointer; margin-top: 4px;
+}
+.proje-addc svg { width: 18px; height: 18px; }
+.proje-lnk { background: none; border: none; color: var(--accent); font-size: 11px; font-weight: 600; cursor: pointer; }
+.proje-acc-hdr { font-size: 11px; font-weight: 700; color: var(--text-dim); margin-bottom: 6px; text-transform: uppercase; }
+.proje-acc-note { font-size: 12px; line-height: 1.5; word-break: break-word; color: var(--text); }
 .sh {
   display: flex;
   justify-content: space-between;

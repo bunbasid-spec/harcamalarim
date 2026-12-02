@@ -14,6 +14,7 @@ import { showToast, openModal, closeModal, openCenterModal, closeCenterModal, cl
 
 const P_ICONS = {
   back: '<path d="M5 12h14M5 12l6 6M5 12l6-6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
   up: '<path d="M6 15l6-6 6 6"/>',
   down: '<path d="M6 9l6 6 6-6"/>',
   right: '<path d="M9 6l6 6-6 6"/>',
@@ -97,20 +98,23 @@ function donutSvg(segs, total, size) {
 
 function heroCard(segs, total, label, sub, pill) {
   const nx = cm === "L" ? ["min", "Grafiği küçült"] : (cm === "M" ? ["up", "Grafiği tek satıra kapat"] : ["down", "Grafiği büyüt"]);
-  const btn = `<button type="button" class="tb-icon-btn" style="width:32px;height:32px;background:var(--bg);" data-pact="cm" data-plp="chart" aria-label="${nx[1]}" title="${nx[1]}">${ic(nx[0])}</button>`;
-  if (cm === "R") {
-    return `<div class="hero"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;"><div><div class="summary-title">${label} • toplam</div><div style="font-size:20px;font-weight:700;margin-top:2px;">€${formatNum(total)}</div></div>${btn}</div></div>`;
-  }
-  const legend = `<div style="display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:12px;font-size:11px;color:var(--text-dim);">${segs.map((s) => `<span style="display:flex;align-items:center;gap:6px;"><i style="width:8px;height:8px;border-radius:50%;background:${s.col};display:inline-block;"></i>${esc(s.label)}</span>`).join("")}</div>`;
-  const pillHtml = pill ? `<span style="display:inline-flex;font-size:12px;font-weight:700;color:var(--green);background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.35);padding:4px 12px;border-radius:14px;">${pill}</span>` : "";
+  const hint = `${nx[1]}. Basılı tutunca varsayılan görünümü seçersin.`;
+  const btn = `<button type="button" class="proje-hbt" data-pact="cm" data-plp="chart" aria-label="${hint}" title="${hint}">${ic(nx[0])}</button>`;
 
-  let inner = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div><div class="summary-title">${esc(sub)}</div><div style="font-size:14px;font-weight:600;margin-top:2px;">${label}</div></div>${btn}</div>`;
-  if (cm === "M") {
-    inner += `<div style="display:flex;align-items:center;gap:14px;margin-top:8px;">${donutSvg(segs, total, 96)}<div><div class="summary-title">Toplam harcama</div><div style="font-size:20px;font-weight:700;margin-top:2px;">€${formatNum(total)}</div>${pillHtml ? `<div style="margin-top:8px;">${pillHtml}</div>` : ""}</div></div>${legend}`;
-  } else {
-    inner += `<div style="position:relative;margin:8px auto 0;width:200px;height:200px;">${donutSvg(segs, total, 200)}<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;"><div class="summary-title">Toplam</div><div style="font-size:22px;font-weight:700;margin-top:2px;">€${formatNum(total)}</div></div></div>${legend}${pillHtml ? `<div style="text-align:center;margin-top:12px;">${pillHtml}</div>` : ""}`;
+  if (cm === "R") {
+    return `<div class="hero" style="margin-top:16px;"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;"><div style="min-width:0;"><div class="summary-title">${label} • toplam harcama</div><div style="font-size:20px;font-weight:700;margin-top:2px;">€${formatNum(total)}</div></div>${btn}</div></div>`;
   }
-  return `<div class="hero">${inner}</div>`;
+
+  const legend = `<div style="display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:12px;font-size:11px;color:var(--text-dim);">${segs.map((s) => `<span style="display:flex;align-items:center;gap:6px;"><i style="width:8px;height:8px;border-radius:50%;background:${s.col};display:inline-block;"></i>${esc(s.label)}</span>`).join("")}</div>`;
+  const pillHtml = pill ? `<span style="display:inline-flex;align-items:center;font-size:12px;font-weight:700;color:var(--green);background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.35);padding:5px 14px;border-radius:14px;">${pill}</span>` : "";
+
+  let inner = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div style="min-width:0;"><div class="summary-title">${esc(sub)}</div><div style="font-size:14px;font-weight:600;margin-top:2px;">${label}</div></div>${btn}</div>`;
+  if (cm === "M") {
+    inner += `<div style="display:flex;align-items:center;gap:14px;margin-top:8px;"><div style="flex-shrink:0;">${donutSvg(segs, total, 96)}</div><div style="min-width:0;"><div class="summary-title">Toplam harcama</div><div style="font-size:20px;font-weight:700;margin-top:2px;">€${formatNum(total)}</div>${pillHtml ? `<div style="margin-top:8px;">${pillHtml}</div>` : ""}</div></div>${legend}`;
+  } else {
+    inner += `<div style="position:relative;margin:6px auto 0;width:200px;height:200px;">${donutSvg(segs, total, 200)}<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;"><div class="summary-title">Toplam harcama</div><div style="font-size:24px;font-weight:700;margin-top:2px;">€${formatNum(total)}</div></div></div>${legend}${pillHtml ? `<div style="text-align:center;margin-top:12px;">${pillHtml}</div>` : ""}`;
+  }
+  return `<div class="hero" style="margin-top:16px;">${inner}</div>`;
 }
 
 export async function loadProjectsData(silent = false) {
@@ -151,7 +155,7 @@ export function handleProjectsPopState() {
 
 export function openProjectsAddAction() {
   if (!backendOk) {
-    showToast("Önce sunucu bağlantısı kurulmalı");
+    showToast("Önce bağlantı kurulmalı");
     return;
   }
   if (view === "det") openTxForm(null);
@@ -164,22 +168,28 @@ function openProjectForm(proj) {
   content.innerHTML = `
     <h3 class="modal-title">${isEdit ? "Projeyi Düzenle" : "Yeni Proje"}</h3>
     <div class="form-group">
-      <label for="pfName">Proje Adı</label>
-      <input type="text" id="pfName" class="form-input" placeholder="örn: Araba, Bisiklet" value="${isEdit ? esc(proj.name) : ""}">
+      <label for="pfName">Proje adı</label>
+      <input type="text" id="pfName" class="form-input" placeholder="örn: Araba, Bisiklet" autocomplete="off" value="${isEdit ? esc(proj.name) : ""}">
     </div>
+    <div id="pfErr" style="font-size:12px; color:var(--red); min-height:18px;"></div>
     <div class="modal-actions">
       <button type="button" class="btn-submit" id="pfSave">${isEdit ? "Güncelle" : "Kaydet"}</button>
       <button type="button" class="btn-cancel" id="pfCancel">Kapat</button>
     </div>
   `;
   openModal("modalDynamic");
+  setTimeout(() => document.getElementById("pfName")?.focus(), 80);
+
+  document.getElementById("pfName").addEventListener("input", () => {
+    document.getElementById("pfErr").textContent = "";
+  });
   document.getElementById("pfCancel").onclick = () => closeModal("modalDynamic");
   document.getElementById("pfSave").onclick = async () => {
     if (busy) return;
     const name = document.getElementById("pfName").value.trim();
-    if (!name) { showToast("Proje adı girin"); return; }
+    if (!name) { document.getElementById("pfErr").textContent = "Proje adı girin."; return; }
     const dup = PROJECTS.some((p) => (!isEdit || p.id !== proj.id) && p.name.toLowerCase() === name.toLowerCase());
-    if (dup) { showToast("Bu isimde bir proje zaten var"); return; }
+    if (dup) { document.getElementById("pfErr").textContent = "Bu isimde bir proje zaten var."; return; }
 
     busy = true;
     const btn = document.getElementById("pfSave");
@@ -190,10 +200,10 @@ function openProjectForm(proj) {
         ? { action: "editProject", payload: { projectId: proj.id, name } }
         : { action: "addProject", payload: { name } });
       closeModal("modalDynamic");
-      showToast(isEdit ? "Proje güncellendi" : "Proje eklendi");
+      showToast(isEdit ? "Güncellendi" : "Kaydedildi");
       await loadProjectsData(true);
     } catch (err) {
-      showToast(err.message || "Kaydedilemedi");
+      document.getElementById("pfErr").textContent = err.message || "Kaydedilemedi.";
       btn.disabled = false;
       btn.textContent = isEdit ? "Güncelle" : "Kaydet";
     } finally {
@@ -219,39 +229,86 @@ function openTxForm(item) {
     </div>
     <div class="form-group">
       <label for="ptxAmt">Tutar (€)</label>
-      <input type="text" id="ptxAmt" class="form-input" inputmode="decimal" placeholder="örn: 120,00" value="${isEdit ? esc(formatNum(item.amount)) : ""}">
+      <input type="text" id="ptxAmt" class="form-input" inputmode="decimal" placeholder="örn: 120,00 €" autocomplete="off" value="${isEdit ? esc(formatNum(item.amount)) : ""}">
     </div>
     <div class="form-group">
-      <label for="ptxName">Nereye Harcandı</label>
-      <input type="text" id="ptxName" class="form-input" placeholder="örn: ATU, Allianz" value="${isEdit ? esc(item.name) : ""}">
+      <label for="ptxName">Nereye harcandı</label>
+      <input type="text" id="ptxName" class="form-input" placeholder="örn: ATU, Allianz" autocomplete="off" value="${isEdit ? esc(item.name) : ""}">
     </div>
     <div class="form-group">
       <label for="ptxCat">Kategori</label>
-      <input type="text" id="ptxCat" class="form-input" list="ptxCatList" placeholder="örn: Wartung" value="${isEdit ? esc(item.category || "") : ""}">
-      <datalist id="ptxCatList">${cats.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>
+      <div class="combobox-container">
+        <input type="text" id="ptxCat" class="form-input" placeholder="örn: Wartung" autocomplete="off" value="${isEdit ? esc(item.category || "") : ""}" style="padding-right:38px;">
+        <button type="button" class="combobox-toggle" id="btnPtxCatDropdown" aria-label="Kategorileri aç">▼</button>
+        <div class="combobox-dropdown open-up" id="ptxCatDropdown"></div>
+      </div>
     </div>
     <div class="form-group">
       <label for="ptxNote">Not (isteğe bağlı)</label>
-      <input type="text" id="ptxNote" class="form-input" placeholder="örn: 111150 km - Yağ değişimi" value="${isEdit ? esc(item.note || "") : ""}">
+      <input type="text" id="ptxNote" class="form-input" placeholder="örn: 111150 km - Yağ değişimi" autocomplete="off" value="${isEdit ? esc(item.note || "") : ""}">
     </div>
+    <div id="ptxErr" style="font-size:12px; color:var(--red); min-height:18px;"></div>
     <div class="modal-actions">
       <button type="button" class="btn-submit" id="ptxSave">${isEdit ? "Güncelle" : "Kaydet"}</button>
       <button type="button" class="btn-cancel" id="ptxCancel">Kapat</button>
     </div>
   `;
   openModal("modalDynamic");
+
+  const catInput = document.getElementById("ptxCat");
+  const catDd = document.getElementById("ptxCatDropdown");
+  const catToggle = document.getElementById("btnPtxCatDropdown");
+
+  const renderCatOptions = (filterText = "") => {
+    const q = filterText.trim().toLowerCase();
+    const list = cats.filter((c) => c.toLowerCase().includes(q));
+    if (!list.length) {
+      catDd.innerHTML = `<div style="padding:10px 12px; font-size:12px; color:var(--text-dim);">Yeni kategori olarak kaydedilecek</div>`;
+    } else {
+      catDd.innerHTML = list.map((c) => `<div class="combobox-item" data-pick-cat="${esc(c)}">${esc(c)}</div>`).join("");
+    }
+  };
+
+  catToggle.onclick = (e) => {
+    e.stopPropagation();
+    const isOpen = catDd.classList.contains("open");
+    if (isOpen) catDd.classList.remove("open");
+    else {
+      renderCatOptions(catInput.value);
+      catDd.classList.add("open");
+    }
+  };
+
+  catInput.addEventListener("input", () => {
+    document.getElementById("ptxErr").textContent = "";
+    renderCatOptions(catInput.value);
+    catDd.classList.add("open");
+  });
+
+  catDd.addEventListener("click", (e) => {
+    const it = e.target.closest("[data-pick-cat]");
+    if (!it) return;
+    catInput.value = it.getAttribute("data-pick-cat");
+    catDd.classList.remove("open");
+  });
+
+  content.querySelectorAll(".form-input").forEach((el) => {
+    el.addEventListener("input", () => { document.getElementById("ptxErr").textContent = ""; });
+  });
+
   document.getElementById("ptxCancel").onclick = () => closeModal("modalDynamic");
   document.getElementById("ptxSave").onclick = async () => {
     if (busy) return;
     const d = document.getElementById("ptxDate").value;
     const a = parseStrictAmt(document.getElementById("ptxAmt").value);
     const n = document.getElementById("ptxName").value.trim();
-    const c = document.getElementById("ptxCat").value.trim() || "Diğer";
+    const c = catInput.value.trim() || "Diğer";
     const t = document.getElementById("ptxNote").value.trim();
+    const errEl = document.getElementById("ptxErr");
 
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { showToast("Geçerli tarih seçin"); return; }
-    if (!(a > 0)) { showToast("Geçerli tutar girin"); return; }
-    if (!n) { showToast("Açıklama yazın"); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { errEl.textContent = "Geçerli bir tarih seçin."; return; }
+    if (!(a > 0)) { errEl.textContent = "Geçerli bir tutar girin."; return; }
+    if (!n) { errEl.textContent = "Nereye harcandığını yazın."; return; }
 
     busy = true;
     const btn = document.getElementById("ptxSave");
@@ -262,10 +319,10 @@ function openTxForm(item) {
       if (isEdit) payload.rowIndex = item.rowIndex;
       await apiPost({ action: isEdit ? "editProjectItem" : "addProjectItem", payload });
       closeModal("modalDynamic");
-      showToast(isEdit ? "İşlem güncellendi" : "İşlem eklendi");
+      showToast(isEdit ? "Güncellendi" : "Kaydedildi");
       await loadProjectsData(true);
     } catch (err) {
-      showToast(err.message || "Kaydedilemedi");
+      errEl.textContent = err.message || "Kaydedilemedi.";
       btn.disabled = false;
       btn.textContent = isEdit ? "Güncelle" : "Kaydet";
     } finally {
@@ -283,9 +340,9 @@ export function renderProjectsView() {
   const nowY = new Date().getFullYear();
 
   let html = `
-    <div style="display:flex; align-items:center; gap:10px; padding-top:6px;">
+    <div class="proje-head">
       ${isDet ? `<button type="button" class="tb-icon-btn" data-pact="back" aria-label="Projelere dön">${ic("back")}</button>` : ""}
-      <h2 style="font-size:20px; font-weight:700; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${isDet && curProj ? esc(curProj.name) : "Projeler"}</h2>
+      <h2 class="proje-title">${isDet && curProj ? esc(curProj.name) : "Projeler"}</h2>
     </div>
   `;
 
@@ -312,7 +369,7 @@ export function renderProjectsView() {
 
     html += heroCard(segs, tot, "Tüm projeler", `${PROJECTS.length} proje`, `Bu yıl (${nowY}): €${formatNum(yTot)}`);
     html += `<div class="sh"><span>Projeler</span></div>`;
-    if (!PROJECTS.length) html += `<div class="empty">Henüz proje yok.</div>`;
+    if (!PROJECTS.length && !lastError) html += `<div class="empty">Henüz proje yok.</div>`;
 
     PROJECTS.forEach((p) => {
       const s = sumItems(p.items);
@@ -325,15 +382,15 @@ export function renderProjectsView() {
             <button type="button" class="swipe-btn edit" data-pact="ep:${esc(p.id)}">Düzenle</button>
             <button type="button" class="swipe-btn delete" data-pact="dp:${esc(p.id)}">Sil</button>
           </div>
-          <div class="item-card" data-pact="open:${esc(p.id)}" style="cursor:pointer;">
-            <span style="width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:${col}26;color:${col};">${ic(iconName)}</span>
+          <div class="proje-card2" data-pact="open:${esc(p.id)}" role="button" tabindex="0">
+            <span class="proje-ico" style="background:${col}26;color:${col};">${ic(iconName)}</span>
             <div class="item-left">
               <div class="name">${esc(p.name)}</div>
               <div class="sub">${p.items.length} işlem</div>
             </div>
             <div class="item-right">
               €${formatNum(s)}
-              <div class="sub-eur">${last && last.date ? "Son: " + esc(last.date) : "İşlem yok"}</div>
+              <div class="sub-eur">${last && last.date ? "Son: " + esc(last.date) : "Henüz işlem yok"}</div>
             </div>
           </div>
         </div>
@@ -361,23 +418,25 @@ export function renderProjectsView() {
     const pill = cf ? `${esc(cf)}: €${formatNum(groups[cf].v)}` : `${base.length} işlem`;
 
     html += heroCard(segs, total, esc(curProj.name), yf === "all" ? "Tüm zamanlar" : String(yf), pill);
-    html += `<div class="chips" style="margin-top:12px;"><button type="button" class="chip${yf === "all" ? " on" : ""}" data-pact="yr:all">Tümü</button>`;
+    html += `<div class="chips" style="margin-top:14px;"><button type="button" class="chip${yf === "all" ? " on" : ""}" data-pact="yr:all">Tümü</button>`;
     ys.forEach((y) => {
       html += `<button type="button" class="chip${String(yf) === String(y) ? " on" : ""}" data-pact="yr:${y}">${y}</button>`;
     });
     html += `</div>`;
 
-    html += `<div class="sh"><span>Kategoriler</span><span style="display:flex;align-items:center;gap:8px;">${cf ? `<button type="button" class="chip" data-pact="cat:">Temizle</button>` : ""}<button type="button" class="tb-icon-btn" style="width:30px;height:30px;" data-pact="cato" data-plp="cat">${ic(catOpen ? "up" : "down")}</button></span></div>`;
+    const tHint = `${catOpen ? "Kategorileri gizle" : "Kategorileri göster"}. Basılı tutunca varsayılanı seçersin.`;
+    html += `<div class="sh"><span>Kategoriler</span><span style="display:flex;align-items:center;gap:10px;">${cf ? `<button type="button" class="proje-lnk" data-pact="cat:">Filtreyi temizle</button>` : ""}<button type="button" class="proje-hbt" data-pact="cato" data-plp="cat" aria-label="${tHint}" title="${tHint}">${ic(catOpen ? "up" : "down")}</button></span></div>`;
+
     if (catOpen) {
       if (!cs.length) html += `<div class="empty">Henüz işlem yok.</div>`;
       cs.forEach((c) => {
         const lk = catLook(c.k);
         html += `
-          <div class="item-card" data-pact="cat:${esc(c.k)}" style="margin-bottom:8px;cursor:pointer;${cf === c.k ? "border-color:var(--accent);" : ""}">
-            <span style="width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:${lk.col}26;color:${lk.col};">${ic(lk.ic)}</span>
+          <button type="button" class="proje-card2${cf === c.k ? " selc" : ""}" data-pact="cat:${esc(c.k)}">
+            <span class="proje-ico" style="background:${lk.col}26;color:${lk.col};">${ic(lk.ic)}</span>
             <div class="item-left"><div class="name">${esc(c.k)}</div><div class="sub">${c.n} işlem</div></div>
             <div class="item-right">€${formatNum(c.v)}<div class="sub-eur">%${total > 0 ? Math.round((c.v / total) * 100) : 0}</div></div>
-          </div>
+          </button>
         `;
       });
     }
@@ -386,7 +445,10 @@ export function renderProjectsView() {
       .filter((x) => !cf || (x.category || "Diğer") === cf)
       .sort((a, b) => parseDateToTimestamp(b.date, false) - parseDateToTimestamp(a.date, false) || b.rowIndex - a.rowIndex);
 
-    html += `<div class="sh"><span>İşlemler (${list.length}) • -€${formatNum(sumItems(list))}</span></div>`;
+    html += `<div class="sh"><span>İşlemler</span></div>`;
+    if (base.length) {
+      html += `<div class="proje-tot"><span>${cf ? esc(cf) : "Tüm kategoriler"} • ${yf === "all" ? "tüm zamanlar" : yf} • ${list.length} işlem</span><b>-€${formatNum(sumItems(list))}</b></div>`;
+    }
     if (!list.length) html += `<div class="empty">İşlem bulunamadı.</div>`;
 
     list.forEach((x) => {
@@ -399,14 +461,14 @@ export function renderProjectsView() {
             <button type="button" class="swipe-btn edit" data-pact="etx:${x.rowIndex}">Düzenle</button>
             <button type="button" class="swipe-btn delete" data-pact="dtx:${x.rowIndex}">Sil</button>
           </div>
-          <div class="item-card"${hasNote ? ` data-pact="tx:${key}" style="cursor:pointer;"` : ""}>
+          <div class="item-card swcard"${hasNote ? ` data-pact="tx:${key}"` : ""}>
             <div class="item-left">
-              <div class="name">${hasNote ? "▼ " : ""}${esc(x.name)}</div>
+              <div class="name">${hasNote ? '<span style="font-size:10px;color:var(--text-dim);margin-right:4px;">▼</span>' : ""}${esc(x.name)}</div>
               <div class="sub">${esc(x.date || "Tarihsiz")} • ${esc(x.category || "Diğer")}</div>
             </div>
             <div class="item-right" style="color:var(--red);">-€${formatNum(x.amount)}</div>
           </div>
-          ${hasNote ? `<div class="accordion-body${open ? " open" : ""}">${esc(x.note)}</div>` : ""}
+          ${hasNote ? `<div class="accordion-body${open ? " open" : ""}"><div class="proje-acc-hdr">Not</div><div class="proje-acc-note">${esc(x.note)}</div></div>` : ""}
         </div>
       `;
     });
@@ -427,9 +489,9 @@ function bindProjectEvents(root) {
       const kind = btn.getAttribute("data-plp");
       lpTimer = setTimeout(() => {
         lpFired = true;
-        if (navigator.vibrate) navigator.vibrate(35);
+        if (navigator.vibrate) navigator.vibrate(40);
         openProjectDefaultModal(kind);
-      }, 480);
+      }, 500);
     });
     const cancel = () => clearTimeout(lpTimer);
     btn.addEventListener("pointermove", cancel);
@@ -441,6 +503,9 @@ function bindProjectEvents(root) {
     if (lpFired) { lpFired = false; return; }
     const t = e.target.closest("[data-pact]");
     if (!t) return;
+    const swc = t.closest(".swipe-container");
+    if (swc && (swc.dataset.justSwiped || swc.classList.contains("swiped")) && !t.classList.contains("swipe-btn")) return;
+
     const act = t.getAttribute("data-pact");
     const colon = act.indexOf(":");
     const k = colon < 0 ? act : act.slice(0, colon);
@@ -465,6 +530,9 @@ function bindProjectEvents(root) {
       catOpen = catDefault === "open";
       window.history.pushState({ projeDet: true }, "");
       renderProjectsView();
+    } else if (k === "newp") {
+      if (!backendOk) { showToast("Önce bağlantı kurulmalı"); return; }
+      openProjectForm(null);
     } else if (k === "yr") {
       yf = v;
       openNoteKey = null;
@@ -504,12 +572,12 @@ function bindProjectEvents(root) {
 function openProjectDefaultModal(kind) {
   if (kind === "chart") {
     openCenterModal(`
-      <h3>Grafik Varsayılanı</h3>
-      <p>Projeler sayfası bu görünümle açılsın.</p>
+      <h3>Grafik varsayılanı</h3>
+      <p>Projeler sayfaları bu görünümle açılsın.</p>
       <div class="copts">
-        <button type="button" class="copt${chartDefault === "R" ? " cur" : ""}" data-def="R">Tek satır</button>
-        <button type="button" class="copt${chartDefault === "M" ? " cur" : ""}" data-def="M">Orta</button>
-        <button type="button" class="copt${chartDefault === "L" ? " cur" : ""}" data-def="L">Büyük</button>
+        <button type="button" class="copt${chartDefault === "R" ? " cur" : ""}" data-def="R">${chartDefault === "R" ? "✓ " : ""}Tek satır</button>
+        <button type="button" class="copt${chartDefault === "M" ? " cur" : ""}" data-def="M">${chartDefault === "M" ? "✓ " : ""}Orta</button>
+        <button type="button" class="copt${chartDefault === "L" ? " cur" : ""}" data-def="L">${chartDefault === "L" ? "✓ " : ""}Büyük</button>
       </div>
       <button type="button" class="cclose" id="pDefX">Vazgeç</button>
     `);
@@ -521,16 +589,16 @@ function openProjectDefaultModal(kind) {
         cm = chartDefault;
         closeCenterModal();
         renderProjectsView();
-        showToast("Varsayılan görünüm kaydedildi");
+        showToast("Varsayılan grafik görünümü kaydedildi");
       };
     });
   } else {
     openCenterModal(`
-      <h3>Kategoriler Varsayılanı</h3>
-      <p>Proje detayında kategoriler nasıl başlasın?</p>
+      <h3>Kategoriler varsayılanı</h3>
+      <p>Proje detayı kategoriler nasıl başlasın?</p>
       <div class="copts">
-        <button type="button" class="copt${catDefault === "open" ? " cur" : ""}" data-cdef="open">Açık başlasın</button>
-        <button type="button" class="copt${catDefault === "closed" ? " cur" : ""}" data-cdef="closed">Kapalı başlasın</button>
+        <button type="button" class="copt${catDefault === "open" ? " cur" : ""}" data-cdef="open">${catDefault === "open" ? "✓ " : ""}Açık başlasın</button>
+        <button type="button" class="copt${catDefault === "closed" ? " cur" : ""}" data-cdef="closed">${catDefault === "closed" ? "✓ " : ""}Kapalı başlasın</button>
       </div>
       <button type="button" class="cclose" id="pCDefX">Vazgeç</button>
     `);
@@ -542,7 +610,7 @@ function openProjectDefaultModal(kind) {
         catOpen = catDefault === "open";
         closeCenterModal();
         renderProjectsView();
-        showToast("Kategori tercihi kaydedildi");
+        showToast("Varsayılan kategori görünümü kaydedildi");
       };
     });
   }
@@ -550,9 +618,9 @@ function openProjectDefaultModal(kind) {
 
 function askDeleteProject(p) {
   openCenterModal(`
-    <h3>Proje Silinsin mi?</h3>
-    <p>${esc(p.name)} ve içindeki ${p.items.length} işlem kalıcı olarak silinecek.</p>
-    <div class="copts"><button type="button" class="copt danger" id="dpYes">Projeyi Sil</button></div>
+    <h3>Proje silinsin mi?</h3>
+    <p>${esc(p.name)} projesi ve içindeki ${p.items.length} işlem kalıcı olarak silinecek. Bu işlem geri alınamaz.</p>
+    <div class="copts"><button type="button" class="copt danger" id="dpYes">Projeyi sil</button></div>
     <button type="button" class="cclose" id="dpNo">Vazgeç</button>
   `);
   document.getElementById("dpNo").onclick = () => { closeCenterModal(); closeAllSwipes(); };
@@ -563,15 +631,15 @@ function askDeleteProject(p) {
       showToast("Proje silindi");
       await loadProjectsData(true);
     } catch (err) {
-      showToast(err.message || "Silinemedi");
+      showToast(err.message || "Silinemedi.");
     }
   };
 }
 
 function askDeleteTx(p, it) {
   openCenterModal(`
-    <h3>İşlem Silinsin mi?</h3>
-    <p>${esc(it.name)} • €${formatNum(it.amount)} kalıcı olarak silinecek.</p>
+    <h3>İşlem silinsin mi?</h3>
+    <p>${esc(it.name)} • €${formatNum(it.amount)}${it.date ? " (" + esc(it.date) + ")" : ""} kalıcı olarak silinecek.</p>
     <div class="copts"><button type="button" class="copt danger" id="dtxYes">Sil</button></div>
     <button type="button" class="cclose" id="dtxNo">Vazgeç</button>
   `);
@@ -580,10 +648,10 @@ function askDeleteTx(p, it) {
     closeCenterModal();
     try {
       await apiPost({ action: "deleteProjectItem", payload: { projectId: p.id, rowIndex: it.rowIndex } });
-      showToast("İşlem silindi");
+      showToast("Silindi");
       await loadProjectsData(true);
     } catch (err) {
-      showToast(err.message || "Silinemedi");
+      showToast(err.message || "Silinemedi.");
     }
   };
 }
