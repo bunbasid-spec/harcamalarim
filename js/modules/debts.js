@@ -18,6 +18,8 @@ import { showToast, openModal, closeModal, openCenterModal, closeCenterModal, cl
 
 let modalDebtType = "debt";
 let isSubmitting = false;
+let debtsActiveCache = Storage.getJSON(LS_KEYS.DEBTS_ACTIVE, null);
+let debtsArchiveCache = null;
 
 function calculateDurationText(startDateStr, endDateStr) {
   if (!startDateStr) return "";
@@ -51,14 +53,19 @@ function calculateDurationText(startDateStr, endDateStr) {
 }
 
 export async function loadDebtsData(silent = false) {
+  const targetArchive = AppState.debtsArchive;
   try {
-    const data = await apiGet("getDebtsData", { archive: AppState.debtsArchive }, "debts");
+    const data = await apiGet("getDebtsData", { archive: targetArchive }, "debts");
     if (data) {
-      AppState.debtsData = data;
-      if (!AppState.debtsArchive) {
+      if (targetArchive) debtsArchiveCache = data;
+      else {
+        debtsActiveCache = data;
         Storage.setJSON(LS_KEYS.DEBTS_ACTIVE, data);
       }
-      renderDebtsDashboard(data);
+      if (AppState.debtsArchive === targetArchive) {
+        AppState.debtsData = data;
+        renderDebtsDashboard(data);
+      }
     }
   } catch (err) {
     if (err.name !== "AbortError" && !silent) {
@@ -395,16 +402,31 @@ function openEditHistoryModal(h) {
 }
 
 export function initDebtsModule() {
-  document.getElementById("btnDebtActive").onclick = () => {
-    AppState.debtsArchive = false;
+  const switchArchiveMode = (toArchive) => {
+    if (AppState.debtsArchive === toArchive) return;
+    AppState.debtsArchive = toArchive;
     syncDebtsTopBar();
-    loadDebtsData();
+    const cached = toArchive ? debtsArchiveCache : debtsActiveCache;
+    if (cached) {
+      AppState.debtsData = cached;
+      renderDebtsDashboard(cached);
+    } else {
+      AppState.debtsData = null;
+      const netEl = document.getElementById("debtNetVal");
+      const arcGetEl = document.getElementById("debtArcGetCountVal");
+      const giveEl = document.getElementById("debtGiveVal");
+      const getEl = document.getElementById("debtGetVal");
+      if (netEl) { netEl.textContent = "..."; netEl.classList.remove("masked"); }
+      if (arcGetEl) arcGetEl.textContent = "...";
+      if (giveEl && !AppState.maskedState.debtGive) giveEl.textContent = "...";
+      if (getEl && !AppState.maskedState.debtGet) getEl.textContent = "...";
+      renderDebtsList();
+    }
+    loadDebtsData(!!cached);
   };
-  document.getElementById("btnDebtArchive").onclick = () => {
-    AppState.debtsArchive = true;
-    syncDebtsTopBar();
-    loadDebtsData();
-  };
+
+  document.getElementById("btnDebtActive").onclick = () => switchArchiveMode(false);
+  document.getElementById("btnDebtArchive").onclick = () => switchArchiveMode(true);
 
   document.getElementById("debtsTabsRow").addEventListener("click", (e) => {
     const b = e.target.closest("[data-dtab]");
