@@ -283,7 +283,7 @@ function openCardLimitModal() {
     </div>
     <div class="form-group">
       <label for="mNewCardLimit">Yeni Kart Harcama Limiti (€)</label>
-      <input type="text" id="mNewCardLimit" class="form-input" inputmode="decimal" placeholder="örn: 1.500,00 €" autocomplete="off">
+      <input type="text" id="mNewCardLimit" class="form-input" inputmode="decimal" placeholder="örn: 300,00 €" autocomplete="off">
     </div>
     <div class="modal-actions">
       <button type="button" class="btn-submit" id="btnSaveCardLimit">Kaydet</button>
@@ -533,7 +533,7 @@ function setModalType(type, clearInputs = true) {
     lblDesc.textContent = "Kime / Açıklama";
     lblAmt.textContent = "Tutar (€)";
     mAmt.placeholder = "örn: 50,00 €";
-    mDesc.placeholder = "örn: Ev Sahibi / Kira";
+    mDesc.placeholder = "örn: Kira";
     fgAcc.style.display = "block";
     lblAccountTitle.textContent = "Hesap / Ödeme Türü";
     btnDescDd.style.display = "flex";
@@ -550,7 +550,7 @@ function setModalType(type, clearInputs = true) {
     lblDesc.textContent = "Nereden / Açıklama";
     lblAmt.textContent = "Tutar (€)";
     mAmt.placeholder = "örn: 500,00 €";
-    mDesc.placeholder = "örn: Maaş, Kindergeld";
+    mDesc.placeholder = "örn: Maaş";
     fgAcc.style.display = "none";
     btnDescDd.style.display = "flex";
   }
