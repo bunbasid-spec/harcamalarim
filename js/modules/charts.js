@@ -18,7 +18,8 @@ let range = Storage.get(LS_KEYS.GRAFIK_RANGE, "all");
 let selSheet = null;
 let iso = null;
 let itemSort = "date"; // "date" | "amount"
-let loading = true;
+let loading = false;
+let spinning = false;
 let lastError = "";
 let seq = 0;
 const ITEMS = {};
@@ -208,7 +209,7 @@ export function renderChartsView() {
     <div style="display:flex;align-items:center;gap:12px;padding-top:6px;">
       <h2 style="flex:1;font-size:20px;font-weight:700;">Grafikler</h2>
       <button type="button" class="tb-icon-btn" id="gref" aria-label="Yenile">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="${loading ? "animation:spin .8s linear infinite" : ""}"><path d="M20 11a8.1 8.1 0 0 0-15.5-2m-.5-4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="${spinning ? "animation:spin .8s linear infinite reverse" : ""}"><path d="M20 11a8.1 8.1 0 0 0-15.5-2m-.5-4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></svg>
       </button>
     </div>
   `;
@@ -290,9 +291,18 @@ function bindChartEvents(root) {
   if (ref) {
     ref.onclick = async () => {
       if (loading) return;
+      spinning = true;
+      const refSvg = ref.querySelector("svg");
+      if (refSvg) refSvg.style.animation = "spin .8s linear infinite reverse";
       Object.keys(ITEMS).forEach((k) => delete ITEMS[k]);
-      const ok = await loadChartsData(true);
-      showToast(ok ? "Veriler güncellendi" : "Güncellenemedi");
+      try {
+        const ok = await loadChartsData(true);
+        showToast(ok ? "Veriler güncellendi" : "Güncellenemedi");
+      } finally {
+        spinning = false;
+        const curSvg = document.querySelector("#gref svg");
+        if (curSvg) curSvg.style.animation = "";
+      }
     };
   }
 
