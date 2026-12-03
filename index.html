@@ -109,6 +109,21 @@
         </div>
       </div>
 
+      <!-- ÖDENEN / KALAN İLERLEME ÇUBUĞU (1. Öneri: İnce şerit, dokununca detay açılır) -->
+      <div id="budgetProgressWrap" class="budget-prog-wrap" style="display:none;" role="button" tabindex="0" aria-expanded="false">
+        <div class="budget-prog-header" id="budgetProgHeader" style="display:none;">
+          <span id="budgetProgPaidLbl" style="color:var(--green);">€0,00 (%0)</span>
+          <span id="budgetProgRemLbl" style="color:var(--red);">€0,00 (%0)</span>
+        </div>
+        <div class="budget-prog-row">
+          <div class="budget-prog-track" id="budgetProgTrack">
+            <div id="budgetProgPaidBar" style="width:0%; background:var(--green); transition:width 0.3s ease;"></div>
+            <div id="budgetProgRemBar" style="width:0%; background:var(--red); transition:width 0.3s ease;"></div>
+          </div>
+          <span class="budget-prog-pct" id="budgetProgPct">%0 ▾</span>
+        </div>
+      </div>
+
       <div class="tabs-bar-wrapper">
         <div class="tabs" id="budgetTabsRow">
           <button type="button" class="tab-btn active" id="tab-card" data-btab="card">Kart</button>
@@ -209,7 +224,7 @@
   <!-- FAB BASILI TUTMA MENÜSÜ -->
   <div class="fab-backdrop" id="fabBackdrop"></div>
   <div class="fab-menu" id="fabMenu" role="menu">
-    <div class="fab-menu-ver" id="fabMenuVersion">Sürüm 4.1.38</div>
+    <div class="fab-menu-ver" id="fabMenuVersion">Sürüm 4.1.39</div>
     <button type="button" class="fab-menu-btn" data-fab-act="template">📋 Kayıtları Aktar</button>
     <button type="button" class="fab-menu-btn" data-fab-act="search">🔍 Tüm Aylarda Ara</button>
     <button type="button" class="fab-menu-btn" id="btnFabThemeToggle" data-fab-act="theme">🌙 Gece Kontrastı</button>

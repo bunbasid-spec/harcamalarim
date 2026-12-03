@@ -124,6 +124,57 @@
   font-size: 18px;
 }
 
+/* BÜTÇE ÖDENEN / KALAN İLERLEME ŞERİDİ */
+.budget-prog-wrap {
+  margin: -8px 0 14px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, padding 0.2s ease;
+  border: 1px solid transparent;
+}
+.budget-prog-wrap.expanded {
+  background: var(--card-bg);
+  border-color: var(--border);
+  padding: 10px 12px;
+  margin-top: -4px;
+}
+.budget-prog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+.budget-prog-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.budget-prog-track {
+  flex: 1;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  transition: height 0.2s ease;
+}
+.budget-prog-wrap.expanded .budget-prog-track {
+  height: 8px;
+}
+.budget-prog-pct {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.budget-prog-wrap.expanded .budget-prog-pct {
+  display: none;
+}
+
 /* SEKME ÇUBUĞU + SATIR İÇİ ARAMA (4.html tasarımı) */
 .tabs-bar-wrapper {
   position: relative;

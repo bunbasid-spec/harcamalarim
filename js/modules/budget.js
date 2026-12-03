@@ -322,9 +322,70 @@ function openCardLimitModal() {
 }
 
 /* ---------- DASHBOARD & LİSTE RENDER ---------- */
+function renderBudgetProgressBar(d) {
+  const wrap = document.getElementById("budgetProgressWrap");
+  if (!wrap) return;
+
+  const sheet = AppState.activeSheet;
+  const show = d && (sheet === "Mevcut Ay" || sheet === "Gelecek Ay");
+  if (!show) {
+    wrap.style.display = "none";
+    return;
+  }
+
+  const targetLimit = parseAmountToNum(d.cardLimit || 0);
+  const paidCard = parseAmountToNum(d.cardTotal || 0);
+  const remCard = Math.max(0, targetLimit - paidCard);
+
+  let paidMan = 0, remMan = 0;
+  (d.manualItems || []).forEach((it) => {
+    const amt = parseAmountToNum(it.amount);
+    if (!it.date || String(it.date).trim() === "") remMan += amt;
+    else paidMan += amt;
+  });
+
+  let sumT = 0, sumE = 0;
+  (d.trItems || []).forEach((it) => {
+    const t = parseAmountToNum(it.amount);
+    const e = parseAmountToNum(it.eurAmount || 0);
+    if (t > 0 && e > 0) { sumT += t; sumE += e; }
+  });
+  const trRate = (sumT > 0 && sumE > 0) ? sumE / sumT : (1 / 38);
+
+  let paidTr = 0, remTr = 0;
+  (d.trItems || []).forEach((it) => {
+    const t = parseAmountToNum(it.amount);
+    const e = parseAmountToNum(it.eurAmount || 0);
+    const eur = e > 0 ? e : (t > 0 ? t * trRate : 0);
+    if (!it.date || String(it.date).trim() === "") remTr += eur;
+    else paidTr += eur;
+  });
+
+  const totalOdenen = paidCard + paidMan + paidTr;
+  const totalKalan = remCard + remMan + remTr;
+  const grand = totalOdenen + totalKalan;
+  const pctPaid = grand > 0 ? Math.round((totalOdenen / grand) * 100) : 0;
+  const pctRem = grand > 0 ? (100 - pctPaid) : 0;
+
+  const isExpanded = Storage.get(LS_KEYS.BUDGET_PROG_OPEN, "0") === "1";
+  wrap.style.display = "block";
+  wrap.classList.toggle("expanded", isExpanded);
+  wrap.setAttribute("aria-expanded", String(isExpanded));
+
+  const hdr = document.getElementById("budgetProgHeader");
+  if (hdr) hdr.style.display = isExpanded ? "flex" : "none";
+
+  document.getElementById("budgetProgPaidLbl").textContent = `€${formatNum(totalOdenen)} (%${pctPaid})`;
+  document.getElementById("budgetProgRemLbl").textContent = `€${formatNum(totalKalan)} (%${pctRem})`;
+  document.getElementById("budgetProgPaidBar").style.width = `${pctPaid}%`;
+  document.getElementById("budgetProgRemBar").style.width = `${pctRem}%`;
+  document.getElementById("budgetProgPct").textContent = `%${pctPaid} ▾`;
+}
+
 export function renderBudgetDashboard(data) {
   AppState.currentData = data;
   updateBudgetMaskedDisplay();
+  renderBudgetProgressBar(data);
   renderBudgetList();
 }
 
@@ -907,6 +968,15 @@ export function initBudgetModule() {
   }
 
   document.getElementById("pastMonthBannerPill").onclick = () => selectSheet("Mevcut Ay");
+
+  const progWrap = document.getElementById("budgetProgressWrap");
+  if (progWrap) {
+    progWrap.onclick = () => {
+      const next = Storage.get(LS_KEYS.BUDGET_PROG_OPEN, "0") !== "1";
+      Storage.set(LS_KEYS.BUDGET_PROG_OPEN, next ? "1" : "0");
+      renderBudgetProgressBar(AppState.currentData);
+    };
+  }
 
   document.getElementById("budgetTabsRow").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-btab]");
