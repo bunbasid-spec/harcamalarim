@@ -935,8 +935,8 @@ function openTelegramChooser() {
     <h3>Telegram Raporu Gönder</h3>
     <p>Hangi rapor Telegram botuna gönderilsin?</p>
     <div class="copts">
-      <button type="button" class="copt cur" data-tg="odenen">${rIcon("check", "var(--green)", 15)}Ödenenler Raporu</button>
-      <button type="button" class="copt danger" data-tg="kalan">${rIcon("clock", "var(--orange)", 13)}Kalanlar Raporu</button>
+      <button type="button" class="copt cur" data-tg="odenen">${rIcon("check", "currentColor", 15)}Ödenenler Raporu</button>
+      <button type="button" class="copt danger" data-tg="kalan">${rIcon("clock", "currentColor", 14)}Kalanlar Raporu</button>
     </div>
     <button type="button" class="cclose" id="btnTgCancel">Vazgeç</button>
   `);

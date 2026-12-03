@@ -3,7 +3,7 @@ import { AppState } from "../state.js";
 import { Storage } from "../storage.js";
 import { apiGet } from "../api.js";
 import { esc, formatNum, formatInt, parseStrictAmt, parseDateToTimestamp } from "../format.js";
-import { showToast, svgIcon } from "../ui.js";
+import { showToast } from "../ui.js";
 
 const CAT = {
   kart: { n: "Kart", c: "#38bdf8" },
@@ -276,7 +276,7 @@ export function renderChartsView() {
         const total = rows.reduce((s, r) => s + r.eur, 0);
         h += `<div class="proje-tot"><span>${SHORT[iso]} • ${esc(sel.full)} • ${rows.length} işlem</span><b>-€${formatNum(total)}</b></div>`;
         rows.forEach((r) => {
-          h += `<div class="item-card" style="margin-bottom:8px;"><div class="item-left"><div class="name">${esc(r.name || "Açıklamasız")}</div><div class="sub">${r.pend ? `<span class="badge-pending">${svgIcon("clock", "currentColor", 12)} Bekliyor</span>` : esc(r.date)}${r.sub ? " • " + esc(r.sub) : ""}</div></div><div class="item-right" style="color:var(--red);">${r.est ? "~" : ""}-€${formatNum(r.eur)}${iso === "tr" && r.tl > 0 ? `<div class="sub-eur">₺${formatNum(r.tl)}</div>` : ""}</div></div>`;
+          h += `<div class="item-card" style="margin-bottom:8px;"><div class="item-left"><div class="name">${esc(r.name || "Açıklamasız")}</div><div class="sub">${r.pend ? `<span class="badge-pending">⏳ Bekliyor</span>` : esc(r.date)}${r.sub ? " • " + esc(r.sub) : ""}</div></div><div class="item-right" style="color:var(--red);">${r.est ? "~" : ""}-€${formatNum(r.eur)}${iso === "tr" && r.tl > 0 ? `<div class="sub-eur">₺${formatNum(r.tl)}</div>` : ""}</div></div>`;
         });
       }
     }

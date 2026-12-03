@@ -14,7 +14,7 @@ import {
   isoToDMY,
   parseDateToTimestamp
 } from "../format.js";
-import { showToast, openModal, closeModal, openCenterModal, closeCenterModal, closeAllSwipes, svgIcon } from "../ui.js";
+import { showToast, openModal, closeModal, openCenterModal, closeCenterModal, closeAllSwipes } from "../ui.js";
 
 let modalDebtType = "debt";
 let isSubmitting = false;
@@ -291,7 +291,7 @@ export function renderDebtsList() {
 
     let histHtml = `
       <div class="acc-row">
-        <span class="acc-date">${svgIcon("calendar", "currentColor", 12)} ${esc(it.date || "")}</span>
+        <span class="acc-date">📅 ${esc(it.date || "")}</span>
         <span class="acc-note">${initialLabel}</span>
         <span class="acc-amount" style="color:${initialColor};">${esc(total)}</span>
       </div>
@@ -302,7 +302,7 @@ export function renderDebtsList() {
         .forEach((h) => {
           histHtml += `
             <div class="acc-row">
-              <span class="acc-date">${svgIcon("calendar", "currentColor", 12)} ${esc(h.date || "")}</span>
+              <span class="acc-date">📅 ${esc(h.date || "")}</span>
               <span class="acc-note">Geri Ödeme</span>
               <span class="acc-amount" style="color:${paymentColor};">${esc(formatAmount(h.amount))}</span>
             </div>
@@ -312,7 +312,7 @@ export function renderDebtsList() {
 
     const archiveCloseHtml = (isArchive && it.closeDate) ? `
       <div class="acc-row" style="color:var(--text-dim); border-top:1px dashed rgba(255,255,255,0.08); margin-top:4px; padding-top:4px;">
-        <span class="acc-date">${svgIcon("calendar", "currentColor", 12)} ${esc(it.closeDate)}</span>
+        <span class="acc-date">📅 ${esc(it.closeDate)}</span>
         <span class="acc-note" style="color:var(--text-dim);">Kapanma Tarihi</span>
         <span class="acc-amount" style="color:var(--text-dim);">Kapandı</span>
       </div>
@@ -471,8 +471,8 @@ export function initDebtsModule() {
         <h3>${esc(title)}</h3>
         <p>Bu kart açılışta nasıl başlasın?</p>
         <div class="copts">
-          <button type="button" class="copt${!isMasked ? " cur" : ""}" id="dPrivS">${svgIcon("eye", "currentColor", 15)} Açık Başlasın</button>
-          <button type="button" class="copt${isMasked ? " cur" : ""}" id="dPrivH">${svgIcon("lock", "currentColor", 15)} Gizli Başlasın (••••••)</button>
+          <button type="button" class="copt${!isMasked ? " cur" : ""}" id="dPrivS">👁️ Açık Başlasın</button>
+          <button type="button" class="copt${isMasked ? " cur" : ""}" id="dPrivH">🔒 Gizli Başlasın (••••••)</button>
         </div>
         <button type="button" class="cclose" id="dPrivX">Vazgeç</button>
       `);

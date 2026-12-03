@@ -14,7 +14,7 @@ import {
   isoToDMY,
   parseDateToTimestamp
 } from "../format.js";
-import { showToast, openModal, closeModal, openCenterModal, closeCenterModal, closeAllSwipes, svgIcon } from "../ui.js";
+import { showToast, openModal, closeModal, openCenterModal, closeCenterModal, closeAllSwipes } from "../ui.js";
 
 let editingRowIndex = null;
 let modalSelectedType = "card";
@@ -253,8 +253,8 @@ function openCardPrivacyModal(key, title) {
     <h3>${esc(title)}</h3>
     <p>Bu kart uygulama açılışında nasıl görünsün?</p>
     <div class="copts">
-      <button type="button" class="copt${isMasked ? " cur" : ""}" id="privHide">${svgIcon("eyeOff", "currentColor", 15)} Varsayılan Gizli (••••)</button>
-      <button type="button" class="copt${!isMasked ? " cur" : ""}" id="privShow">${svgIcon("eye", "currentColor", 15)} Varsayılan Açık</button>
+      <button type="button" class="copt${isMasked ? " cur" : ""}" id="privHide">🙈 Varsayılan Gizli (••••)</button>
+      <button type="button" class="copt${!isMasked ? " cur" : ""}" id="privShow">👁️ Varsayılan Açık</button>
     </div>
     <button type="button" class="cclose" id="privCancel">Vazgeç</button>
   `);
@@ -389,8 +389,8 @@ export function openBudgetProgressSettingModal() {
     <h3>Ödenen / Kalan Çubuğu</h3>
     <p>Bütçe ana ekranında ödenen ve kalan ilerleme çubuğu gösterilsin mi?</p>
     <div class="copts">
-      <button type="button" class="copt${isEnabled ? " cur" : ""}" id="btnProgEnable">${isEnabled ? "✓ " : ""}${svgIcon("eye", "currentColor", 15)} Göster (Olsun)</button>
-      <button type="button" class="copt${!isEnabled ? " cur" : ""}" id="btnProgDisable">${!isEnabled ? "✓ " : ""}${svgIcon("eyeOff", "currentColor", 15)} Gizle (Olmasın)</button>
+      <button type="button" class="copt${isEnabled ? " cur" : ""}" id="btnProgEnable">${isEnabled ? "✓ " : ""}👁️ Göster (Olsun)</button>
+      <button type="button" class="copt${!isEnabled ? " cur" : ""}" id="btnProgDisable">${!isEnabled ? "✓ " : ""}🙈 Gizle (Olmasın)</button>
     </div>
     <button type="button" class="cclose" id="btnProgCancel">Vazgeç</button>
   `);
@@ -492,7 +492,7 @@ export function renderBudgetList() {
 
   const html = items.map((item) => {
     const isPending = !item.date || String(item.date).trim() === "";
-    let subText = isPending ? `<span class="badge-pending">${svgIcon("clock", "currentColor", 12)} Bekliyor</span>` : esc(item.date);
+    let subText = isPending ? `<span class="badge-pending">⏳ Bekliyor</span>` : esc(item.date);
     if (item.card) subText += ` • ${esc(item.card)}`;
     if (tab === "tr" && item.rate) subText += ` • Kur: ${esc(item.rate)}`;
 
@@ -943,14 +943,14 @@ export async function openLastMonthTemplateModal() {
 
     listEl.innerHTML = cleanItems.map((item, idx) => {
       const tagClass = `tag-${item.type}`;
-      let subInfo = item.date ? esc(item.date) : `<span style="color:var(--orange);">${svgIcon("clock", "var(--orange)", 12)} Bekliyor</span>`;
+      let subInfo = item.date ? esc(item.date) : `<span style="color:var(--orange);">⏳ Bekliyor</span>`;
       if (item.card) subInfo += ` • ${esc(item.card)}`;
 
       const cleanName = String(item.merchant || "").toLowerCase().replace(/\s*\(\d{1,2}\.\d{1,2}\)\s*$/, "").trim();
       const isAlreadyExists = existingNames.has(cleanName);
       const isCheckedAttr = isAlreadyExists ? "" : "checked";
       const existsBadgeHtml = isAlreadyExists
-        ? `<span style="font-size:10px; font-weight:700; color:var(--orange); background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); padding:2px 6px; border-radius:4px; margin-left:6px; white-space:nowrap;">${svgIcon("alert", "var(--orange)", 12)}</span>`
+        ? `<span style="font-size:10px; font-weight:700; color:var(--orange); background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); padding:2px 6px; border-radius:4px; margin-left:6px; white-space:nowrap;">⚠️</span>`
         : "";
       const rowStyle = isAlreadyExists
         ? ` style="opacity:0.55; border:2px solid rgba(245, 158, 11, 0.5);"`
