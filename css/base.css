@@ -50,7 +50,7 @@ button {
   top: 0;
   left: 0;
   right: 0;
-  height: 6px;
+  height: max(6px, var(--sat));
   background-color: var(--bg);
   z-index: 151;
 }
