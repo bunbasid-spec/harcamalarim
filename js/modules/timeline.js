@@ -85,6 +85,72 @@ function toggleAllBodies(container, btn) {
 /* =========================================================
    RAPORLAR SEKMESİ İÇİN ORTAK AJANDA GÖRÜNÜMÜ
    ========================================================= */
+function bindFilterChipBar(bar, attrName, filterSet, onRender) {
+  if (!bar) return;
+  let lpTimer = null;
+  let lpFired = false;
+  let startX = 0;
+  let startY = 0;
+  const sel = `[${attrName}]`;
+
+  bar.addEventListener("pointerdown", (e) => {
+    const ch = e.target.closest(sel);
+    if (!ch) return;
+    const targetKey = ch.getAttribute(attrName);
+    lpFired = false;
+    clearTimeout(lpTimer);
+    if (!targetKey || targetKey === "ALL" || filterSet.size !== 0) return;
+
+    startX = e.clientX;
+    startY = e.clientY;
+    lpTimer = setTimeout(() => {
+      const allKeys = Array.from(bar.querySelectorAll(sel))
+        .map((el) => el.getAttribute(attrName))
+        .filter((k) => k && k !== "ALL");
+      if (allKeys.length <= 1 || filterSet.size !== 0) return;
+      lpFired = true;
+      if (navigator.vibrate) navigator.vibrate(40);
+      filterSet.clear();
+      allKeys.forEach((k) => { if (k !== targetKey) filterSet.add(k); });
+      onRender();
+    }, 450);
+  });
+
+  bar.addEventListener("pointermove", (e) => {
+    if (!lpTimer) return;
+    if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
+      clearTimeout(lpTimer);
+      lpTimer = null;
+    }
+  });
+
+  const cancel = () => {
+    clearTimeout(lpTimer);
+    lpTimer = null;
+  };
+  bar.addEventListener("pointerup", cancel);
+  bar.addEventListener("pointercancel", cancel);
+  bar.addEventListener("contextmenu", (e) => {
+    if (e.target.closest(sel)) e.preventDefault();
+  });
+
+  bar.addEventListener("click", (e) => {
+    if (lpFired) {
+      e.preventDefault();
+      e.stopPropagation();
+      lpFired = false;
+      return;
+    }
+    const ch = e.target.closest(sel);
+    if (!ch) return;
+    const k = ch.getAttribute(attrName);
+    if (k === "ALL") filterSet.clear();
+    else if (filterSet.has(k)) filterSet.delete(k);
+    else filterSet.add(k);
+    onRender();
+  });
+}
+
 export function renderGenericCalendarView(container, data, moduleType, filterSet, opts = {}) {
   const { onlyPending = false, flowTitle = "Gün bazında ödeme akışı:" } = opts;
   if (!container || !data) return;
@@ -202,17 +268,9 @@ export function renderGenericCalendarView(container, data, moduleType, filterSet
   });
 
   const bar = container.querySelector(`[data-rep-chips="${moduleType}"]`);
-  if (bar) {
-    bar.onclick = (e) => {
-      const ch = e.target.closest("[data-rchip]");
-      if (!ch) return;
-      const k = ch.getAttribute("data-rchip");
-      if (k === "ALL") filterSet.clear();
-      else if (filterSet.has(k)) filterSet.delete(k);
-      else filterSet.add(k);
-      renderGenericCalendarView(container, data, moduleType, filterSet, opts);
-    };
-  }
+  bindFilterChipBar(bar, "data-rchip", filterSet, () => {
+    renderGenericCalendarView(container, data, moduleType, filterSet, opts);
+  });
 }
 
 /* =========================================================
@@ -258,43 +316,13 @@ function mountTimelineShell() {
     );
   };
 
-  // Chip bar: tek dokunuş seç/kaldır, basılı tutunca (500ms) diğerlerini seç (hariç tut)
-  const chipBar = document.getElementById("timelineFilterChipBar");
-  let lpTimer = null;
-  let lpFired = false;
-
-  chipBar.addEventListener("pointerdown", (e) => {
-    const ch = e.target.closest("[data-tlchip]");
-    if (!ch || ch.getAttribute("data-tlchip") === "ALL") return;
-    lpFired = false;
-    clearTimeout(lpTimer);
-    const targetKey = ch.getAttribute("data-tlchip");
-    lpTimer = setTimeout(() => {
-      lpFired = true;
-      if (navigator.vibrate) navigator.vibrate(40);
-      const allKeys = Array.from(chipBar.querySelectorAll("[data-tlchip]"))
-        .map((el) => el.getAttribute("data-tlchip"))
-        .filter((k) => k && k !== "ALL");
-      AppState.selectedFiltersTimeline.clear();
-      allKeys.forEach((k) => { if (k !== targetKey) AppState.selectedFiltersTimeline.add(k); });
-      renderMainTimelineView();
-    }, 500);
-  });
-
-  const cancel = () => clearTimeout(lpTimer);
-  chipBar.addEventListener("pointermove", cancel);
-  chipBar.addEventListener("pointercancel", cancel);
-  chipBar.addEventListener("pointerup", (e) => {
-    clearTimeout(lpTimer);
-    if (lpFired) { lpFired = false; return; }
-    const ch = e.target.closest("[data-tlchip]");
-    if (!ch) return;
-    const k = ch.getAttribute("data-tlchip");
-    if (k === "ALL") AppState.selectedFiltersTimeline.clear();
-    else if (AppState.selectedFiltersTimeline.has(k)) AppState.selectedFiltersTimeline.delete(k);
-    else AppState.selectedFiltersTimeline.add(k);
-    renderMainTimelineView();
-  });
+  // Chip bar: tek dokunuş seç/kaldır, Tümü seçiliyken basılı tutunca (450ms) diğerlerini seç (hariç tut)
+  bindFilterChipBar(
+    document.getElementById("timelineFilterChipBar"),
+    "data-tlchip",
+    AppState.selectedFiltersTimeline,
+    renderMainTimelineView
+  );
 }
 
 export async function renderTimelineView(forceReload = false) {
