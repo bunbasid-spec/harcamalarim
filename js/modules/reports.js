@@ -944,7 +944,7 @@ function openTelegramChooser() {
   document.getElementById("centerModalBox").querySelectorAll("[data-tg]").forEach((b) => {
     b.onclick = async () => {
       const type = b.getAttribute("data-tg");
-      const origText = b.textContent;
+      const origHtml = b.innerHTML;
       b.disabled = true;
       b.textContent = "Gönderiliyor...";
       try {
@@ -985,7 +985,7 @@ function openTelegramChooser() {
         if (!rawCollectedItems.length) {
           showToast("Gönderilecek kayıt bulunamadı.");
           b.disabled = false;
-          b.textContent = origText;
+          b.innerHTML = origHtml;
           return;
         }
 
@@ -1020,7 +1020,7 @@ function openTelegramChooser() {
       } catch (err) {
         showToast(err.message || "Telegram gönderilemedi");
         b.disabled = false;
-        b.textContent = origText;
+        b.innerHTML = origHtml;
       }
     };
   });
