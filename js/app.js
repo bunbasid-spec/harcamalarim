@@ -44,8 +44,16 @@ function applyNightTheme(isNight) {
   document.documentElement.classList.toggle("theme-night", isNight);
   document.documentElement.style.backgroundColor = bgCol;
   if (document.body) document.body.style.backgroundColor = bgCol;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", bgCol);
+  const topStrip = document.querySelector(".ios-top-strip");
+  if (topStrip) topStrip.style.backgroundColor = bgCol;
+
+  const oldMeta = document.querySelector('meta[name="theme-color"]');
+  if (oldMeta) oldMeta.remove();
+  const newMeta = document.createElement("meta");
+  newMeta.name = "theme-color";
+  newMeta.content = bgCol;
+  document.head.appendChild(newMeta);
+
   const btn = document.getElementById("btnFabThemeToggle");
   if (btn) btn.textContent = isNight ? "☀️ Standart Tema" : "🌙 Gece Kontrastı";
 }
