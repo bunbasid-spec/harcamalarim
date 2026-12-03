@@ -16,6 +16,7 @@ let MONTHS = Storage.getJSON(LS_KEYS.GRAFIK_CACHE, []) || [];
 let range = Storage.get(LS_KEYS.GRAFIK_RANGE, "all");
 let selSheet = null;
 let iso = null;
+let itemSort = "date"; // "date" | "amount"
 let loading = true;
 let lastError = "";
 let seq = 0;
@@ -108,6 +109,11 @@ function ensureMonthItems(m) {
     .finally(() => renderChartsView());
 }
 
+function pendTs(name) {
+  const m = String(name || "").match(/\((\d{1,2})\.(\d{1,2})\)/);
+  return m ? (+m[2]) * 100 + (+m[1]) : 99999;
+}
+
 function buildItems(d, cat) {
   const clean = (s) => String(s == null ? "" : s).trim();
   let rows = [];
@@ -132,6 +138,8 @@ function buildItems(d, cat) {
     .filter((r) => r.name || r.eur > 0)
     .map((r) => ({ ...r, pend: !r.date }))
     .sort((a, b) => {
+      if (itemSort === "amount") return b.eur - a.eur || (b.rowIndex || 0) - (a.rowIndex || 0);
+      if (a.pend && b.pend) return pendTs(a.name) - pendTs(b.name);
       if (a.pend !== b.pend) return a.pend ? -1 : 1;
       return parseDateToTimestamp(b.date, false) - parseDateToTimestamp(a.date, false) || (b.rowIndex || 0) - (a.rowIndex || 0);
     });
@@ -163,9 +171,6 @@ export function renderChartsView() {
 
   let h = `
     <div style="display:flex;align-items:center;gap:12px;padding-top:6px;">
-      <button type="button" class="tb-icon-btn" id="gback" aria-label="Geri dön">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M5 12l6 6M5 12l6-6"/></svg>
-      </button>
       <h2 style="flex:1;font-size:20px;font-weight:700;">Grafikler</h2>
       <button type="button" class="tb-icon-btn" id="gref" aria-label="Yenile">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="${loading ? "animation:spin .8s linear infinite" : ""}"><path d="M20 11a8.1 8.1 0 0 0-15.5-2m-.5-4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></svg>
@@ -197,25 +202,42 @@ export function renderChartsView() {
   h += `<div class="hero"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div><div class="summary-title">Aylık harcama • €</div><div style="font-size:14px;font-weight:600;margin-top:2px;">${iso ? `${CAT[iso].n} harcaması` : "Kart + Diğer + TR"}</div></div>${c.avg ? `<span style="font-size:11px;font-weight:600;color:var(--text-dim);border:1px dashed #64748b;border-radius:10px;padding:3px 10px;">Ort. €${formatInt(c.avg)}</span>` : ""}</div>${c.svg}<div class="chips" style="margin-top:10px;">${KEYS.map((k) => `<button type="button" class="chip${iso === k ? " on" : ""}" data-gi="${k}"><i style="width:8px;height:8px;border-radius:50%;background:${CAT[k].c};display:inline-block;"></i>${CAT[k].n}</button>`).join("")}</div></div>`;
 
   const t = tot(sel);
-  h += `<div class="sh">Ay dağılımı</div><div class="hero"><div class="summary-title">${esc(sel.full)}</div><div style="font-size:24px;font-weight:700;margin:4px 0 10px;">€${formatNum(t)}</div>`;
+  const idx = MONTHS.findIndex((x) => x.sheet === sel.sheet);
+  const prev = idx > 0 ? MONTHS[idx - 1] : null;
+  let chip = "";
+  if (prev && tot(prev) > 0) {
+    const d = ((t - tot(prev)) / tot(prev)) * 100;
+    const low = d <= 0;
+    const pctStr = Math.abs(d).toFixed(1).replace(".", ",");
+    chip = `<span style="display:inline-block;padding:4px 9px;border-radius:10px;font-size:11px;font-weight:700;background:${low ? "rgba(16,185,129,.18)" : "rgba(244,63,94,.18)"};color:${low ? "#10b981" : "#f43f5e"};white-space:nowrap;">${low ? "↓" : "↑"} %${pctStr} geçen aya göre</span>`;
+  }
+
+  h += `<div class="sh">Ay dağılımı</div><div class="hero"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div><div class="summary-title">${esc(sel.full)}</div><div style="font-size:24px;font-weight:700;margin:4px 0 6px;">€${formatNum(t)}</div></div>${chip}</div>`;
   KEYS.forEach((k) => {
     const v = sel[k];
     const sh = t > 0 ? (v / t) * 100 : 0;
-    h += `<div style="margin-top:12px;"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;"><span>${CAT[k].n}</span><span>€${formatNum(v)} • %${Math.round(sh)}</span></div><div style="height:6px;border-radius:3px;background:#334155;margin-top:5px;overflow:hidden;"><div style="height:100%;width:${sh}%;background:${CAT[k].c};"></div></div></div>`;
+    h += `<div style="margin-top:12px;"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;"><span style="display:inline-flex;align-items:center;"><i style="width:8px;height:8px;border-radius:50%;background:${CAT[k].c};display:inline-block;margin-right:8px;"></i>${CAT[k].n}</span><span>€${formatNum(v)} • %${Math.round(sh)}</span></div><div style="height:6px;border-radius:3px;background:#334155;margin-top:5px;overflow:hidden;"><div style="height:100%;width:${sh}%;background:${CAT[k].c};transition:width .35s ease;"></div></div>`;
+    if (k === "kart" && sel.limit > 0) {
+      const over = v > sel.limit;
+      h += `<div style="font-size:11px;color:${over ? "var(--red)" : "var(--text-dim)"};margin-top:4px;">Kart limiti: €${formatNum(v)} / €${formatNum(sel.limit)} • ${over ? `limit €${formatNum(v - sel.limit)} aşıldı` : `%${Math.round((v / sel.limit) * 100)} kullanıldı`}</div>`;
+    }
+    h += `</div>`;
   });
   h += `</div>`;
 
   if (iso) {
     ensureMonthItems(sel);
     const e = ITEMS[sel.sheet];
-    h += `<div class="sh">İşlemler (${SHORT[iso]})</div>`;
+    h += `<div class="sh"><span>İşlemler (${SHORT[iso]})</span><button type="button" class="chip${itemSort === "amount" ? " on" : ""}" data-gsort style="padding:3px 9px;font-size:11px;">${itemSort === "amount" ? "Tutar ↓" : "Tarih ↓"}</button></div>`;
     if (!e || !e.data) {
-      h += e && e.state === "err" ? `<div class="errbox">İşlemler alınamadı.</div>` : `<div class="empty">Yükleniyor...</div>`;
+      h += e && e.state === "err" ? `<div class="errbox">İşlemler alınamadı.<br><button type="button" class="chip" style="margin-top:8px;" data-gact="retryItems">Tekrar dene</button></div>` : `<div class="empty">Yükleniyor...</div>`;
     } else {
       const rows = buildItems(e.data, iso);
       if (!rows.length) {
         h += `<div class="empty">${esc(sel.full)} ayında ${SHORT[iso]} işlemi yok.</div>`;
       } else {
+        const total = rows.reduce((s, r) => s + r.eur, 0);
+        h += `<div class="proje-tot"><span>${SHORT[iso]} • ${esc(sel.full)} • ${rows.length} işlem</span><b>-€${formatNum(total)}</b></div>`;
         rows.forEach((r) => {
           h += `<div class="item-card" style="margin-bottom:8px;"><div class="item-left"><div class="name">${esc(r.name || "Açıklamasız")}</div><div class="sub">${r.pend ? `<span class="badge-pending">⏳ Bekliyor</span>` : esc(r.date)}${r.sub ? " • " + esc(r.sub) : ""}</div></div><div class="item-right" style="color:var(--red);">${r.est ? "~" : ""}-€${formatNum(r.eur)}${iso === "tr" && r.tl > 0 ? `<div class="sub-eur">₺${formatNum(r.tl)}</div>` : ""}</div></div>`;
         });
@@ -228,9 +250,6 @@ export function renderChartsView() {
 }
 
 function bindChartEvents(root) {
-  const back = document.getElementById("gback");
-  if (back) back.onclick = () => { if (onCloseCallback) onCloseCallback(); };
-
   const ref = document.getElementById("gref");
   if (ref) {
     ref.onclick = async () => {
@@ -245,10 +264,13 @@ function bindChartEvents(root) {
     const r = e.target.closest("[data-gr]");
     const i = e.target.closest("[data-gi]");
     const m = e.target.closest("[data-m]");
+    const s = e.target.closest("[data-gsort]");
     const a = e.target.closest("[data-gact]");
     if (r) { range = r.getAttribute("data-gr"); Storage.set(LS_KEYS.GRAFIK_RANGE, range); renderChartsView(); }
     else if (i) { const k = i.getAttribute("data-gi"); iso = iso === k ? null : k; renderChartsView(); }
     else if (m) { selSheet = m.getAttribute("data-m"); renderChartsView(); }
+    else if (s) { itemSort = itemSort === "date" ? "amount" : "date"; renderChartsView(); }
     else if (a && a.getAttribute("data-gact") === "retry") loadChartsData();
+    else if (a && a.getAttribute("data-gact") === "retryItems") { delete ITEMS[selSheet]; renderChartsView(); }
   };
 }
