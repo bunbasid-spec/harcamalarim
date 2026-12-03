@@ -58,9 +58,10 @@ button {
 .edge-indicator {
   position: fixed;
   top: calc(max(6px, var(--sat)) - 5px);
-  left: 0;
-  right: 0;
-  height: 5px;
+  left: 2px;
+  right: 2px;
+  height: 4px;
+  border-radius: 3px;
   z-index: 200;
   pointer-events: none;
   display: none;
