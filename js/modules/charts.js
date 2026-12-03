@@ -1,4 +1,5 @@
 import { LS_KEYS } from "../config.js";
+import { AppState } from "../state.js";
 import { Storage } from "../storage.js";
 import { apiGet } from "../api.js";
 import { esc, formatNum, formatInt, parseStrictAmt, parseDateToTimestamp } from "../format.js";
@@ -114,7 +115,44 @@ function pendTs(name) {
   return m ? (+m[2]) * 100 + (+m[1]) : 99999;
 }
 
-function buildItems(d, cat) {
+function findLatestTrRate(trItems) {
+  let bestRate = null;
+  let bestTs = -1;
+  let bestRow = -1;
+  (trItems || []).forEach((x) => {
+    const t = parseStrictAmt(x.amount);
+    const e = parseStrictAmt(x.eurAmount);
+    if (!(t > 0 && e > 0)) return;
+    const ts = parseDateToTimestamp(String(x.date || "").trim(), false);
+    const row = Number(x.rowIndex) || 0;
+    if (ts > bestTs || (ts === bestTs && row >= bestRow)) {
+      bestTs = ts;
+      bestRow = row;
+      bestRate = e / t;
+    }
+  });
+  return bestRate;
+}
+
+function resolveTrRate(sel, d) {
+  const curRate = findLatestTrRate(d?.trItems);
+  if (curRate) return curRate;
+  const idx = sel ? MONTHS.findIndex((x) => x.sheet === sel.sheet) : -1;
+  for (let i = idx - 1; i >= 0; i--) {
+    const pm = MONTHS[i];
+    const pData = ITEMS[pm.sheet]?.data || AppState.memoryCache?.[pm.sheet];
+    if (pData) {
+      const pRate = findLatestTrRate(pData.trItems);
+      if (pRate) return pRate;
+    } else {
+      ensureMonthItems(pm);
+      break;
+    }
+  }
+  return 1 / 55;
+}
+
+function buildItems(d, cat, sel = null) {
   const clean = (s) => String(s == null ? "" : s).trim();
   let rows = [];
   if (cat === "kart") {
@@ -123,10 +161,7 @@ function buildItems(d, cat) {
     rows = (d.manualItems || []).map((x) => ({ date: clean(x.date), name: clean(x.merchant), sub: clean(x.card), eur: parseStrictAmt(x.amount) || 0, rowIndex: x.rowIndex }));
   } else {
     const tr = d.trItems || [];
-    let sT = 0;
-    let sE = 0;
-    tr.forEach((x) => { const t = parseStrictAmt(x.amount); const e = parseStrictAmt(x.eurAmount); if (t > 0 && e > 0) { sT += t; sE += e; } });
-    const rate = (sT > 0 && sE > 0) ? sE / sT : 1 / 38;
+    const rate = resolveTrRate(sel, d);
     rows = tr.map((x) => {
       const t = parseStrictAmt(x.amount) || 0;
       const e = parseStrictAmt(x.eurAmount);
@@ -232,7 +267,7 @@ export function renderChartsView() {
     if (!e || !e.data) {
       h += e && e.state === "err" ? `<div class="errbox">İşlemler alınamadı.<br><button type="button" class="chip" style="margin-top:8px;" data-gact="retryItems">Tekrar dene</button></div>` : `<div class="empty">Yükleniyor...</div>`;
     } else {
-      const rows = buildItems(e.data, iso);
+      const rows = buildItems(e.data, iso, sel);
       if (!rows.length) {
         h += `<div class="empty">${esc(sel.full)} ayında ${SHORT[iso]} işlemi yok.</div>`;
       } else {
