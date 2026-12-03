@@ -47,7 +47,8 @@ export function migrateStorageOnVersionChange() {
       LS_KEYS.PROJE_CHART_DEF,
       LS_KEYS.PROJE_CAT_DEF,
       LS_KEYS.THEME_NIGHT,
-      LS_KEYS.BUDGET_PROG_OPEN
+      LS_KEYS.BUDGET_PROG_OPEN,
+      LS_KEYS.BUDGET_PROG_ENABLED
     ]);
     try {
       Object.keys(localStorage).forEach((k) => {

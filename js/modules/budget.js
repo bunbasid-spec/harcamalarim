@@ -322,12 +322,13 @@ function openCardLimitModal() {
 }
 
 /* ---------- DASHBOARD & LİSTE RENDER ---------- */
-function renderBudgetProgressBar(d) {
+export function renderBudgetProgressBar(d = AppState.currentData) {
   const wrap = document.getElementById("budgetProgressWrap");
   if (!wrap) return;
 
+  const isEnabled = Storage.get(LS_KEYS.BUDGET_PROG_ENABLED, "1") === "1";
   const sheet = AppState.activeSheet;
-  const show = d && (sheet === "Mevcut Ay" || sheet === "Gelecek Ay");
+  const show = isEnabled && d && (sheet === "Mevcut Ay" || sheet === "Gelecek Ay");
   if (!show) {
     wrap.style.display = "none";
     return;
@@ -380,6 +381,28 @@ function renderBudgetProgressBar(d) {
   document.getElementById("budgetProgPaidBar").style.width = `${pctPaid}%`;
   document.getElementById("budgetProgRemBar").style.width = `${pctRem}%`;
   document.getElementById("budgetProgPct").textContent = `%${pctPaid} ▾`;
+}
+
+export function openBudgetProgressSettingModal() {
+  const isEnabled = Storage.get(LS_KEYS.BUDGET_PROG_ENABLED, "1") === "1";
+  openCenterModal(`
+    <h3>Ödenen / Kalan Çubuğu</h3>
+    <p>Bütçe ana ekranında ödenen ve kalan ilerleme çubuğu gösterilsin mi?</p>
+    <div class="copts">
+      <button type="button" class="copt${isEnabled ? " cur" : ""}" id="btnProgEnable">${isEnabled ? "✓ " : ""}👁️ Göster (Olsun)</button>
+      <button type="button" class="copt${!isEnabled ? " cur" : ""}" id="btnProgDisable">${!isEnabled ? "✓ " : ""}🙈 Gizle (Olmasın)</button>
+    </div>
+    <button type="button" class="cclose" id="btnProgCancel">Vazgeç</button>
+  `);
+  const save = (val) => {
+    Storage.set(LS_KEYS.BUDGET_PROG_ENABLED, val ? "1" : "0");
+    renderBudgetProgressBar(AppState.currentData);
+    closeCenterModal();
+    showToast(val ? "İlerleme çubuğu açıldı" : "İlerleme çubuğu gizlendi");
+  };
+  document.getElementById("btnProgEnable").onclick = () => save(true);
+  document.getElementById("btnProgDisable").onclick = () => save(false);
+  document.getElementById("btnProgCancel").onclick = closeCenterModal;
 }
 
 export function renderBudgetDashboard(data) {

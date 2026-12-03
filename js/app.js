@@ -18,6 +18,7 @@ import {
   openBudgetAddModal,
   switchBudgetTab,
   openLastMonthTemplateModal,
+  openBudgetProgressSettingModal,
   closeAllComboboxes
 } from "./modules/budget.js";
 import {
@@ -224,8 +225,41 @@ window.addEventListener("DOMContentLoaded", () => {
     else switchModule("timeline");
   };
 
-  // Sağ üst Grafikler butonu
-  document.getElementById("btnChartsTop").onclick = () => switchModule("charts");
+  // Sağ üst Grafikler butonu (Tek dokunuş: Grafikler, Basılı tutma: Ödenen/Kalan çubuğu ayarı)
+  const chartsTopBtn = document.getElementById("btnChartsTop");
+  if (chartsTopBtn) {
+    let ctTimer = null;
+    let ctLong = false;
+    let ctX = 0, ctY = 0;
+    chartsTopBtn.addEventListener("contextmenu", (e) => e.preventDefault());
+    chartsTopBtn.addEventListener("pointerdown", (e) => {
+      ctLong = false;
+      ctX = e.clientX;
+      ctY = e.clientY;
+      clearTimeout(ctTimer);
+      ctTimer = setTimeout(() => {
+        ctLong = true;
+        if (navigator.vibrate) navigator.vibrate(35);
+        openBudgetProgressSettingModal();
+      }, 500);
+    });
+    chartsTopBtn.addEventListener("pointermove", (e) => {
+      if (ctTimer && Math.hypot(e.clientX - ctX, e.clientY - ctY) > 10) {
+        clearTimeout(ctTimer);
+        ctTimer = null;
+      }
+    });
+    chartsTopBtn.addEventListener("pointercancel", () => {
+      clearTimeout(ctTimer);
+      ctTimer = null;
+    });
+    chartsTopBtn.addEventListener("pointerup", () => {
+      clearTimeout(ctTimer);
+      ctTimer = null;
+      if (ctLong) { ctLong = false; return; }
+      switchModule("charts");
+    });
+  }
 
   // Orta FAB (+ ve Basılı Tutma Menüsü)
   initFabEngine({
