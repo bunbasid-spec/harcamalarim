@@ -16,8 +16,7 @@ import {
   syncBudgetTopBar,
   renderBudgetDashboard,
   openBudgetAddModal,
-  openBudgetSearch,
-  closeBudgetSearch,
+  switchBudgetTab,
   openLastMonthTemplateModal,
   closeAllComboboxes
 } from "./modules/budget.js";
@@ -26,14 +25,13 @@ import {
   loadDebtsData,
   syncDebtsTopBar,
   renderDebtsDashboard,
-  openDebtAddModal,
-  openDebtsSearch,
-  closeDebtsSearch
+  openDebtAddModal
 } from "./modules/debts.js";
 import { renderTimelineView } from "./modules/timeline.js";
 import { renderReportsView, setReportsCallbacks } from "./modules/reports.js";
 import { renderProjectsView, loadProjectsData, openProjectsAddAction, handleProjectsPopState } from "./modules/projects.js";
 import { renderChartsView, loadChartsData, setChartsCallbacks } from "./modules/charts.js";
+import { initGlobalSearchModule, openGlobalSearchModal, setSearchCallbacks } from "./modules/search.js";
 
 function registerServiceWorker() {
   if ("serviceWorker" in navigator) {
@@ -42,9 +40,12 @@ function registerServiceWorker() {
 }
 
 function applyNightTheme(isNight) {
+  const bgCol = isNight ? "#070b14" : "#0f172a";
   document.documentElement.classList.toggle("theme-night", isNight);
+  document.documentElement.style.backgroundColor = bgCol;
+  if (document.body) document.body.style.backgroundColor = bgCol;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", isNight ? "#070b14" : "#0f172a");
+  if (meta) meta.setAttribute("content", bgCol);
   const btn = document.getElementById("btnFabThemeToggle");
   if (btn) btn.textContent = isNight ? "☀️ Standart Tema" : "🌙 Gece Kontrastı";
 }
@@ -172,10 +173,20 @@ window.addEventListener("DOMContentLoaded", () => {
   initGlobalSwipeEngine();
   initBudgetModule();
   initDebtsModule();
+  initGlobalSearchModule();
+
+  setSearchCallbacks({
+    onJump: (sheet, type) => {
+      switchModule("budget");
+      switchBudgetTab(type);
+      selectSheet(sheet);
+    }
+  });
 
   setReportsCallbacks({
-    onGoToBudgetMonth: (sheetName) => {
+    onGoToBudgetMonth: (sheetName, tabName) => {
       switchModule("budget");
+      if (tabName) switchBudgetTab(tabName);
       selectSheet(sheetName);
     }
   });
@@ -218,26 +229,12 @@ window.addEventListener("DOMContentLoaded", () => {
       } else if (act === "charts") {
         switchModule("charts");
       } else if (act === "search") {
-        if (AppState.currentModule === "debts") {
-          if (AppState.isSearchActiveDebts) closeDebtsSearch();
-          else openDebtsSearch();
-        } else {
-          if (AppState.currentModule !== "budget") switchModule("budget");
-          if (AppState.isSearchActiveBudget) closeBudgetSearch();
-          else openBudgetSearch();
-        }
+        openGlobalSearchModal();
       } else if (act === "theme") {
         const next = !document.documentElement.classList.contains("theme-night");
         Storage.set(LS_KEYS.THEME_NIGHT, next ? "1" : "0");
         applyNightTheme(next);
         showToast(next ? "Gece yüksek kontrast aktif" : "Standart tema aktif");
-      } else if (act === "refresh") {
-        if (AppState.currentModule === "debts") loadDebtsData();
-        else if (AppState.currentModule === "projects") loadProjectsData();
-        else if (AppState.currentModule === "charts") loadChartsData();
-        else if (AppState.currentModule === "timeline") renderTimelineView(true);
-        else selectSheet(AppState.activeSheet);
-        showToast("Yenileniyor...");
       }
     }
   });

@@ -1,4 +1,4 @@
-const CACHE_NAME = "harcama-pwa-v4.1.23";
+const CACHE_NAME = "harcama-pwa-v4.1.30";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -18,7 +18,8 @@ const APP_SHELL = [
   "./js/modules/debts.js",
   "./js/modules/reports.js",
   "./js/modules/projects.js",
-  "./js/modules/charts.js"
+  "./js/modules/charts.js",
+  "./js/modules/search.js"
 ];
 
 self.addEventListener("install", (event) => {

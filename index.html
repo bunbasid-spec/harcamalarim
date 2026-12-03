@@ -7,6 +7,16 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="theme-color" content="#0f172a">
   <meta name="apple-mobile-web-app-title" content="Harcama Takip">
+  <script>
+    try {
+      if (localStorage.getItem("app_night_contrast_theme") === "1") {
+        document.documentElement.classList.add("theme-night");
+        document.documentElement.style.backgroundColor = "#070b14";
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute("content", "#070b14");
+      }
+    } catch (e) {}
+  </script>
 
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon.png">
@@ -20,7 +30,12 @@
 <body>
   <div class="ios-top-strip"></div>
   <div id="edgeIndicator" class="edge-indicator"></div>
-  <div id="pullIndicator" class="pull-indicator">↓</div>
+  <div id="pullIndicator" class="pull-indicator" aria-hidden="true">
+    <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+      <circle cx="14" cy="14" r="10" stroke="rgba(148,163,184,0.22)" stroke-width="2.5"/>
+      <circle id="pullRingArc" cx="14" cy="14" r="10" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="62.83" stroke-dashoffset="62.83" transform="rotate(-90 14 14)"/>
+    </svg>
+  </div>
 
   <div id="appContent" class="app-content">
     <!-- ÜST ÇUBUK (2_cld tasarımı: Sol gün, Orta ay stepper/segment, Sağ grafik) -->
@@ -195,11 +210,9 @@
   <div class="fab-backdrop" id="fabBackdrop"></div>
   <div class="fab-menu" id="fabMenu" role="menu">
     <div class="fab-menu-ver" id="fabMenuVersion">Sürüm 4.1.0</div>
-    <button type="button" class="fab-menu-btn" data-fab-act="template">📋 Kayıtları Aktar (Geçen Ay)</button>
-    <button type="button" class="fab-menu-btn" data-fab-act="charts">📈 Grafikler</button>
-    <button type="button" class="fab-menu-btn" data-fab-act="search">🔍 Sayfada Ara</button>
+    <button type="button" class="fab-menu-btn" data-fab-act="template">📋 Kayıtları Aktar</button>
+    <button type="button" class="fab-menu-btn" data-fab-act="search">🔍 Tüm Aylarda Ara</button>
     <button type="button" class="fab-menu-btn" id="btnFabThemeToggle" data-fab-act="theme">🌙 Gece Kontrastı</button>
-    <button type="button" class="fab-menu-btn" data-fab-act="refresh">🔄 Verileri Yenile</button>
   </div>
 
   <!-- ALT NAVİGASYON BARI (2_cld ikonları + 1. öneri gömülü + butonu) -->
@@ -349,6 +362,33 @@
       <div class="modal-actions">
         <button type="button" class="btn-submit" id="btnTemplateSubmit" style="background:var(--purple); color:#fff;">Seçilenleri Ekle</button>
         <button type="button" class="btn-cancel" data-close-modal="modalTemplate">Vazgeç</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENEL ARAMA MODALI (Tüm aylar ve tüm kategoriler) -->
+  <div class="modal" id="modalGlobalSearch" role="dialog" aria-modal="true">
+    <div class="modal-content" style="max-height:92vh; height:88vh; display:flex; flex-direction:column;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 class="modal-title" style="margin:0;">Tüm Aylarda Ara</h3>
+        <span id="gsStatusText" style="font-size:11px; color:var(--text-dim);">Hazırlanıyor...</span>
+      </div>
+
+      <div class="search-bar-inline active" style="margin-bottom:10px; flex-shrink:0;">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-dim); flex-shrink:0;" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m20 20-3.5-3.5"/>
+        </svg>
+        <input type="text" id="gsInput" placeholder="Satıcı, kart, tutar veya tarih yazın..." autocomplete="off">
+        <button type="button" class="search-clear-btn" id="gsClearBtn" style="display:none; align-items:center; justify-content:center;" aria-label="Temizle">✕</button>
+      </div>
+
+      <div id="gsFilterChips" class="chips" style="margin-bottom:10px; flex-shrink:0;"></div>
+      <div id="gsSummaryBar" class="proje-tot" style="display:none; flex-shrink:0;"></div>
+      <div id="gsResultsList" style="flex:1; overflow-y:auto; min-height:0; padding-right:2px;"></div>
+
+      <div class="modal-actions" style="margin-top:10px; flex-shrink:0;">
+        <button type="button" class="btn-cancel" data-close-modal="modalGlobalSearch">Kapat</button>
       </div>
     </div>
   </div>

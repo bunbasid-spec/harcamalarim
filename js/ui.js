@@ -249,11 +249,14 @@ export function initFabEngine({ onTap, onAction }) {
    ========================================================= */
 export function initPullToRefresh(onRefresh) {
   const indicator = document.getElementById("pullIndicator");
+  const arc = document.getElementById("pullRingArc");
   const content = document.getElementById("appContent");
   if (!indicator || !content) return;
 
+  const CIRC = 62.83;
   let startY = 0;
   let pulling = false;
+  let thresholdHit = false;
 
   document.addEventListener("touchstart", (e) => {
     if (document.querySelector(".modal.open, .cmodal.open")) {
@@ -269,6 +272,7 @@ export function initPullToRefresh(onRefresh) {
     if (scrollTop <= 1 && e.touches[0]) {
       startY = e.touches[0].clientY;
       pulling = true;
+      thresholdHit = false;
     } else {
       pulling = false;
       startY = 0;
@@ -287,12 +291,24 @@ export function initPullToRefresh(onRefresh) {
     }
     const dist = e.touches[0].clientY - startY;
     if (dist > 25) {
-      const offset = Math.min(72, (dist - 25) * 0.36);
-      const scale = Math.min(1, (dist - 25) / 95);
+      const progress = Math.min(1, (dist - 25) / 95);
+      const offset = Math.min(68, (dist - 25) * 0.36);
+      const pullY = Math.round(progress * 18);
+      const scale = 0.75 + 0.25 * progress;
+
       content.style.transform = `translateY(${offset}px)`;
-      indicator.style.opacity = String(scale);
-      indicator.style.transform = `translateX(-50%) scale(${scale})`;
-      indicator.textContent = "↓";
+      indicator.style.opacity = String(progress);
+      indicator.style.transform = `translateX(-50%) translateY(${pullY}px) scale(${scale})`;
+      if (arc) arc.style.strokeDashoffset = (CIRC * (1 - progress)).toFixed(2);
+
+      if (progress >= 1 && !thresholdHit) {
+        thresholdHit = true;
+        indicator.classList.add("ready");
+        if (navigator.vibrate) navigator.vibrate(25);
+      } else if (progress < 1 && thresholdHit) {
+        thresholdHit = false;
+        indicator.classList.remove("ready");
+      }
     }
   }, { passive: true });
 
@@ -302,10 +318,14 @@ export function initPullToRefresh(onRefresh) {
     const dist = endY - startY;
     pulling = false;
     startY = 0;
+    thresholdHit = false;
 
     if (dist > 120) {
-      content.style.transform = "translateY(56px)";
-      indicator.textContent = "↻";
+      content.style.transform = "translateY(52px)";
+      indicator.style.opacity = "1";
+      indicator.style.transform = "translateX(-50%) translateY(14px) scale(1)";
+      indicator.classList.remove("ready");
+      if (arc) arc.style.strokeDashoffset = "16";
       indicator.classList.add("rotating");
       try {
         await onRefresh();
@@ -320,12 +340,13 @@ export function initPullToRefresh(onRefresh) {
 
 export function resetPullIndicator() {
   const indicator = document.getElementById("pullIndicator");
+  const arc = document.getElementById("pullRingArc");
   const content = document.getElementById("appContent");
   if (content) content.style.transform = "translateY(0px)";
   if (indicator) {
-    indicator.classList.remove("rotating");
+    indicator.classList.remove("rotating", "ready");
     indicator.style.opacity = "0";
-    indicator.style.transform = "translateX(-50%) scale(0)";
-    indicator.textContent = "↓";
+    indicator.style.transform = "translateX(-50%) translateY(-10px) scale(0.75)";
   }
+  if (arc) arc.style.strokeDashoffset = "62.83";
 }
