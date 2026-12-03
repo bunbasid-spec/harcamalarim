@@ -228,6 +228,8 @@ export function updateBudgetMaskedDisplay() {
   }
 
   if (cardEl) {
+    if (cardTempTimeout) { clearTimeout(cardTempTimeout); cardTempTimeout = null; }
+    cardEl.style.color = "";
     cardEl.textContent = d.cardTotal != null ? String(d.cardTotal) : formatCurrency(0, "€");
   }
 
@@ -1067,7 +1069,17 @@ export function initBudgetModule() {
       const remStr = formatNum(remNum);
       const limitClean = String(d.cardLimit || "€0,00").replace("€", "").trim();
 
-      valEl.textContent = `€${remStr} (€${limitClean})`;
+      const now = new Date();
+      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const remDays = Math.max(1, daysInMonth - now.getDate() + 1);
+      const dailyNum = remNum > 0 ? remNum / remDays : 0;
+
+      const line1 = `<div style="font-size:clamp(13px,3.6vw,15px);line-height:1.25;white-space:nowrap;">€${remStr} (€${limitClean})</div>`;
+      const line2 = AppState.currentSheet === "Mevcut Ay"
+        ? `<div style="font-size:clamp(11px,3vw,12px);font-weight:600;color:var(--text-dim);margin-top:3px;line-height:1.2;white-space:nowrap;">€${formatNum(dailyNum)} • ${remDays} gün</div>`
+        : "";
+
+      valEl.innerHTML = line1 + line2;
       valEl.style.color = remNum < 0 ? "var(--red)" : "var(--accent)";
 
       cardTempTimeout = setTimeout(() => {

@@ -1,10 +1,12 @@
 import { LS_KEYS } from "./config.js";
 import { Storage, migrateStorageOnVersionChange } from "./storage.js";
-import { apiGet } from "./api.js";
+import { apiGet, apiPost } from "./api.js";
+import { esc } from "./format.js";
 import { AppState } from "./state.js";
 import {
   showToast,
   closeModal,
+  openCenterModal,
   closeCenterModal,
   initGlobalSwipeEngine,
   initFabEngine,
@@ -266,6 +268,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   // Orta FAB (+ ve Basılı Tutma Menüsü)
+  let isBackingUp = false;
   initFabEngine({
     onTap: () => {
       if (AppState.currentModule === "debts") openDebtAddModal();
@@ -275,8 +278,32 @@ window.addEventListener("DOMContentLoaded", () => {
         openBudgetAddModal();
       }
     },
-    onAction: (act) => {
-      if (act === "template") {
+    onAction: async (act) => {
+      if (act === "backup") {
+        if (isBackingUp) return;
+        isBackingUp = true;
+        showToast("Drive yedeği oluşturuluyor...");
+        try {
+          const res = await apiPost({ action: "backupSpreadsheet", folderName: "Harcama Yedek" });
+          if (res && res.url) {
+            openCenterModal(`
+              <h3>Yedek Oluşturuldu</h3>
+              <p>${esc(res.name || "Harcama_Yedek")} dosyası Drive'daki <b>Harcama Yedek</b> klasörüne kaydedildi.</p>
+              <div class="copts">
+                <a class="copt cur" href="${esc(res.url)}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">Drive'da Aç</a>
+              </div>
+              <button type="button" class="cclose" id="btnBackupModalClose">Kapat</button>
+            `);
+            document.getElementById("btnBackupModalClose").onclick = closeCenterModal;
+          } else {
+            showToast((res && res.message) || "Google Drive yedeği oluşturuldu");
+          }
+        } catch (err) {
+          showToast(err.message || "Drive yedeği oluşturulamadı");
+        } finally {
+          isBackingUp = false;
+        }
+      } else if (act === "template") {
         if (AppState.currentModule !== "budget") switchModule("budget");
         openLastMonthTemplateModal();
       } else if (act === "charts") {
