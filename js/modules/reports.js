@@ -911,7 +911,7 @@ async function renderLiquidityPanel(body) {
   }
 }
 
-/* ---------- TELEGRAM RAPORU GÖNDERİMİ ---------- */
+/* ---------- TELEGRAM RAPORU GÖNDERİMİ (OLD\2 ile birebir) ---------- */
 function openTelegramChooser() {
   openCenterModal(`
     <h3>Telegram Raporu Gönder</h3>
@@ -926,12 +926,83 @@ function openTelegramChooser() {
   document.getElementById("centerModalBox").querySelectorAll("[data-tg]").forEach((b) => {
     b.onclick = async () => {
       const type = b.getAttribute("data-tg");
-      closeCenterModal();
+      const origText = b.textContent;
+      b.disabled = true;
+      b.textContent = "Gönderiliyor...";
       try {
-        await apiPost({ action: "sendTelegramReport", reportType: type });
+        const data = await ensureSheetData("Mevcut Ay");
+        if (!data) throw new Error("Mevcut ay verisi bulunamadı.");
+
+        const isOdenen = type === "odenen";
+        const rawCollectedItems = [];
+        let totalEur = 0;
+        let totalTry = 0;
+
+        (data.manualItems || []).forEach((it) => {
+          const amt = parseAmountToNum(it.amount);
+          const isPending = !it.date || String(it.date).trim() === "";
+          if (isOdenen && !isPending && amt > 0) {
+            totalEur += amt;
+            const name = String(it.merchant || "Açıklamasız").replace(/\s*\(\d{1,2}[\.\/]\d{1,2}\)/, "").trim();
+            rawCollectedItems.push({ name, amount: `${formatNum(amt)} €`, rawDate: it.date, merchantText: it.merchant || "" });
+          } else if (!isOdenen && isPending) {
+            totalEur += amt;
+            rawCollectedItems.push({ name: it.merchant || "Açıklamasız", amount: `${formatNum(amt)} €`, rawDate: it.date, merchantText: it.merchant || "" });
+          }
+        });
+
+        (data.trItems || []).forEach((it) => {
+          const amtTry = parseAmountToNum(it.amount);
+          const isPending = !it.date || String(it.date).trim() === "";
+          if (isOdenen && !isPending && amtTry > 0) {
+            totalTry += amtTry;
+            const name = String(it.merchant || "TR Kart").replace(/\s*\(\d{1,2}[\.\/]\d{1,2}\)/, "").trim();
+            rawCollectedItems.push({ name, amount: `${formatNum(amtTry)} ₺`, rawDate: it.date, merchantText: it.merchant || "" });
+          } else if (!isOdenen && isPending) {
+            totalTry += amtTry;
+            rawCollectedItems.push({ name: it.merchant || "TR Kart", amount: `${formatNum(amtTry)} ₺`, rawDate: it.date, merchantText: it.merchant || "" });
+          }
+        });
+
+        if (!rawCollectedItems.length) {
+          showToast("Gönderilecek kayıt bulunamadı.");
+          b.disabled = false;
+          b.textContent = origText;
+          return;
+        }
+
+        const getSortTs = (it) => {
+          if (it.rawDate && String(it.rawDate).trim() !== "") {
+            const p = String(it.rawDate).trim().split(".");
+            if (p.length === 3) return new Date(+p[2], +p[1] - 1, +p[0]).getTime();
+          }
+          const m = String(it.merchantText || "").match(/\((\d{1,2})[\.\/](\d{1,2})\)/);
+          if (m) return new Date(new Date().getFullYear(), +m[2] - 1, +m[1]).getTime();
+          return Number.MAX_SAFE_INTEGER;
+        };
+        rawCollectedItems.sort((a, b2) => getSortTs(a) - getSortTs(b2));
+
+        const itemsToSend = rawCollectedItems.map((it) => ({ name: it.name, amount: it.amount }));
+        const totalParts = [];
+        if (totalEur > 0 || totalTry === 0) totalParts.push(`${formatNum(totalEur)} €`);
+        if (totalTry > 0) totalParts.push(`${formatNum(totalTry)} ₺`);
+
+        const titleStr = isOdenen ? "Yapılan Ödemeler" : "Kalan Ödemeler";
+        const totalLabel = isOdenen ? `Ödenen Toplam: ${totalParts.join(" + ")}` : `Kalan Toplam: ${totalParts.join(" + ")}`;
+
+        await apiPost({
+          action: "sendTelegramReport",
+          title: titleStr,
+          items: itemsToSend,
+          totalText: totalLabel
+        });
+
+        closeCenterModal();
         showToast("Telegram raporu gönderildi");
       } catch (err) {
         showToast(err.message || "Telegram gönderilemedi");
+        b.disabled = false;
+        b.textContent = origText;
       }
     };
   });
