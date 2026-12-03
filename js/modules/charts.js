@@ -251,14 +251,15 @@ export function renderChartsView() {
   KEYS.forEach((k) => {
     const v = sel[k];
     const sh = t > 0 ? (v / t) * 100 : 0;
-    h += `<div style="margin-top:12px;"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;"><span style="display:inline-flex;align-items:center;"><i style="width:8px;height:8px;border-radius:50%;background:${CAT[k].c};display:inline-block;margin-right:8px;"></i>${CAT[k].n}</span><span>€${formatNum(v)} • %${Math.round(sh)}</span></div><div style="height:6px;border-radius:3px;background:#334155;margin-top:5px;overflow:hidden;"><div style="height:100%;width:${sh}%;background:${CAT[k].c};transition:width .35s ease;"></div></div>`;
-    if (k === "kart" && sel.limit > 0) {
-      const over = v > sel.limit;
-      h += `<div style="font-size:11px;color:${over ? "var(--red)" : "var(--text-dim)"};margin-top:4px;">Kart limiti: €${formatNum(v)} / €${formatNum(sel.limit)} • ${over ? `limit €${formatNum(v - sel.limit)} aşıldı` : `%${Math.round((v / sel.limit) * 100)} kullanıldı`}</div>`;
-    }
-    h += `</div>`;
+    h += `<div style="margin-top:12px;"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;"><span style="display:inline-flex;align-items:center;"><i style="width:8px;height:8px;border-radius:50%;background:${CAT[k].c};display:inline-block;margin-right:8px;"></i>${CAT[k].n}</span><span>€${formatNum(v)} • %${Math.round(sh)}</span></div><div style="height:6px;border-radius:3px;background:#334155;margin-top:5px;overflow:hidden;"><div style="height:100%;width:${sh}%;background:${CAT[k].c};transition:width .35s ease;"></div></div></div>`;
   });
   h += `</div>`;
+
+  if (iso === "kart" && sel.limit > 0) {
+    const kv = sel.kart || 0;
+    const over = kv > sel.limit;
+    h += `<div style="font-size:12px;color:${over ? "var(--red)" : "var(--text-dim)"};margin:12px 4px 0;">Kart limiti: €${formatNum(kv)} / €${formatNum(sel.limit)} • ${over ? `limit €${formatNum(kv - sel.limit)} aşıldı` : `%${Math.round((kv / sel.limit) * 100)} kullanıldı`}</div>`;
+  }
 
   if (iso) {
     ensureMonthItems(sel);
