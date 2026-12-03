@@ -50,14 +50,14 @@ button {
   top: 0;
   left: 0;
   right: 0;
-  height: max(6px, var(--sat));
+  height: 6px;
   background-color: var(--bg);
   z-index: 151;
 }
 
 .edge-indicator {
   position: fixed;
-  top: max(6px, var(--sat));
+  top: calc(max(6px, var(--sat)) - 5px);
   left: 0;
   right: 0;
   height: 5px;
