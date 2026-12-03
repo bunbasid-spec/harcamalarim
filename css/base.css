@@ -44,20 +44,20 @@ button {
   color: inherit;
 }
 
+/* iOS ÜST BLUR ÇÖZÜMÜ (OLD\2 ile birebir: en az 6px, opak, pointer-events:none YOK) */
 .ios-top-strip {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: max(5px, var(--sat));
+  height: 6px;
   background-color: var(--bg);
   z-index: 151;
-  pointer-events: none;
 }
 
 .edge-indicator {
   position: fixed;
-  top: calc(max(5px, var(--sat)) - 5px);
+  top: calc(max(6px, var(--sat)) - 5px);
   left: 0;
   right: 0;
   height: 5px;
