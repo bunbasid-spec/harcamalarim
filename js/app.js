@@ -76,15 +76,18 @@ function applyNightTheme(mode) {
     });
   }
 
+  const dayBtn = document.getElementById("btnFabDayToggle");
+  if (dayBtn) {
+    dayBtn.innerHTML = m === "day"
+      ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg><span>Standart Tema</span>`
+      : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg><span>Gündüz Modu</span>`;
+  }
+
   const btn = document.getElementById("btnFabThemeToggle");
   if (btn) {
-    if (m === "0") {
-      btn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg><span>Gündüz Modu</span>`;
-    } else if (m === "day") {
-      btn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg><span>Gece Kontrastı</span>`;
-    } else {
-      btn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg><span>Standart Tema</span>`;
-    }
+    btn.innerHTML = m === "1"
+      ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg><span>Standart Tema</span>`
+      : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></svg><span>Gece Kontrastı</span>`;
   }
 }
 
@@ -326,12 +329,18 @@ window.addEventListener("DOMContentLoaded", () => {
         switchModule("charts");
       } else if (act === "search") {
         openGlobalSearchModal();
-      } else if (act === "theme") {
+      } else if (act === "day") {
         const cur = Storage.get(LS_KEYS.THEME_NIGHT, "0");
-        const next = cur === "0" ? "day" : (cur === "day" ? "1" : "0");
+        const next = cur === "day" ? "0" : "day";
         Storage.set(LS_KEYS.THEME_NIGHT, next);
         applyNightTheme(next);
-        showToast(next === "day" ? "Gündüz modu aktif" : (next === "1" ? "Gece yüksek kontrast aktif" : "Standart tema aktif"));
+        showToast(next === "day" ? "Gündüz modu aktif" : "Standart tema aktif");
+      } else if (act === "theme") {
+        const cur = Storage.get(LS_KEYS.THEME_NIGHT, "0");
+        const next = cur === "1" ? "0" : "1";
+        Storage.set(LS_KEYS.THEME_NIGHT, next);
+        applyNightTheme(next);
+        showToast(next === "1" ? "Gece yüksek kontrast aktif" : "Standart tema aktif");
       }
     }
   });
