@@ -192,6 +192,7 @@
   align-items: center;
 }
 .tab-btn {
+  position: relative;
   flex: 1;
   padding: 7px 0;
   text-align: center;

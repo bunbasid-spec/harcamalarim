@@ -21,6 +21,8 @@ let modalSelectedType = "card";
 let isSubmitting = false;
 let onNavigateCallback = null;
 let cardTempTimeout = null;
+let budgetSortMode = "date"; // "date" | "amount"
+const BUDGET_TAB_LABELS = { card: "Kart", manual: "Diğer", tr: "TR", income: "Gelir" };
 
 export function setBudgetCallbacks({ onNavigate }) {
   onNavigateCallback = onNavigate;
@@ -414,11 +416,23 @@ export function renderBudgetDashboard(data) {
   renderBudgetList();
 }
 
+function syncBudgetTabLabels() {
+  document.querySelectorAll("#budgetTabsRow [data-btab]").forEach((b) => {
+    const t = b.getAttribute("data-btab");
+    const isActive = t === AppState.activeBudgetTab;
+    b.classList.toggle("active", isActive);
+    const base = BUDGET_TAB_LABELS[t] || b.textContent;
+    if (isActive && budgetSortMode === "amount") {
+      b.innerHTML = `${base}<span style="position:absolute;right:5px;top:50%;transform:translateY(-50%);font-size:10px;opacity:0.85;pointer-events:none;">↓</span>`;
+    } else {
+      b.textContent = base;
+    }
+  });
+}
+
 export function switchBudgetTab(tab) {
   AppState.activeBudgetTab = tab;
-  document.querySelectorAll("#budgetTabsRow [data-btab]").forEach((b) => {
-    b.classList.toggle("active", b.getAttribute("data-btab") === tab);
-  });
+  syncBudgetTabLabels();
   renderBudgetList();
 }
 
@@ -482,6 +496,9 @@ export function renderBudgetList() {
   }
 
   const items = [...rawItems].sort((a, b) => {
+    if (budgetSortMode === "amount") {
+      return parseAmountToNum(b.amount) - parseAmountToNum(a.amount) || (b.rowIndex || 0) - (a.rowIndex || 0);
+    }
     const pendA = !a.date || String(a.date).trim() === "";
     const pendB = !b.date || String(b.date).trim() === "";
     if (pendA && pendB) return getSortTimestamp(a) - getSortTimestamp(b);
@@ -1007,7 +1024,53 @@ export function initBudgetModule() {
     };
   }
 
-  document.getElementById("budgetTabsRow").addEventListener("click", (e) => {
+  const tabsRow = document.getElementById("budgetTabsRow");
+  let tabLpTimer = null;
+  let tabLpFired = false;
+  let tabStartX = 0;
+  let tabStartY = 0;
+
+  tabsRow.addEventListener("pointerdown", (e) => {
+    const btn = e.target.closest("[data-btab]");
+    if (!btn) return;
+    tabLpFired = false;
+    clearTimeout(tabLpTimer);
+    tabStartX = e.clientX;
+    tabStartY = e.clientY;
+    const tab = btn.getAttribute("data-btab");
+    tabLpTimer = setTimeout(() => {
+      tabLpFired = true;
+      if (navigator.vibrate) navigator.vibrate(35);
+      budgetSortMode = budgetSortMode === "date" ? "amount" : "date";
+      AppState.activeBudgetTab = tab;
+      syncBudgetTabLabels();
+      renderBudgetList();
+      showToast(budgetSortMode === "amount" ? "Tutara göre sıralandı (Yüksekten düşüğe)" : "Tarihe göre sıralandı");
+    }, 450);
+  });
+
+  tabsRow.addEventListener("pointermove", (e) => {
+    if (!tabLpTimer) return;
+    if (Math.abs(e.clientX - tabStartX) > 10 || Math.abs(e.clientY - tabStartY) > 10) {
+      clearTimeout(tabLpTimer);
+      tabLpTimer = null;
+    }
+  });
+
+  const cancelTabLp = () => { clearTimeout(tabLpTimer); tabLpTimer = null; };
+  tabsRow.addEventListener("pointerup", cancelTabLp);
+  tabsRow.addEventListener("pointercancel", cancelTabLp);
+  tabsRow.addEventListener("contextmenu", (e) => {
+    if (e.target.closest("[data-btab]")) e.preventDefault();
+  });
+
+  tabsRow.addEventListener("click", (e) => {
+    if (tabLpFired) {
+      e.preventDefault();
+      e.stopPropagation();
+      tabLpFired = false;
+      return;
+    }
     const btn = e.target.closest("[data-btab]");
     if (btn) switchBudgetTab(btn.getAttribute("data-btab"));
   });
