@@ -217,6 +217,10 @@
   color: #1c1c1e;
 }
 
+:root.theme-day #modalTemplate .modal-content {
+  background: var(--bg);
+}
+
 :root.theme-day .copt {
   background: #f2f2f7;
   border-color: #d1d1d6;
