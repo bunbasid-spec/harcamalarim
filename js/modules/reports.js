@@ -39,9 +39,20 @@ async function ensureSheetData(sheet) {
   return d;
 }
 
-export async function renderReportsView() {
+export async function renderReportsView(forceReload = false) {
   const root = document.getElementById("viewReports");
   if (!root) return;
+
+  if (forceReload) {
+    if (activePanel === "past") {
+      const pastSheets = AppState.availableSheets.filter((s) => s !== "Mevcut Ay" && s !== "Gelecek Ay");
+      const target = (selectedPastSheet && pastSheets.includes(selectedPastSheet)) ? selectedPastSheet : (pastSheets[0] || null);
+      if (target) delete AppState.memoryCache[target];
+    } else {
+      delete AppState.memoryCache["Mevcut Ay"];
+      if (activePanel === "liq") delete AppState.memoryCache["Gelecek Ay"];
+    }
+  }
 
   const showSend = activePanel === "ctrl";
   root.innerHTML = `

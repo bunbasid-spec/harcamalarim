@@ -325,7 +325,7 @@ window.addEventListener("DOMContentLoaded", () => {
     else if (AppState.currentModule === "projects") await loadProjectsData();
     else if (AppState.currentModule === "charts") await loadChartsData();
     else if (AppState.currentModule === "timeline") await renderTimelineView(true);
-    else if (AppState.currentModule === "reports") await renderReportsView();
+    else if (AppState.currentModule === "reports") await renderReportsView(true);
     else await selectSheet(AppState.activeSheet);
   });
 
