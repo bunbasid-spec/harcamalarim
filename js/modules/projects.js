@@ -58,6 +58,7 @@ let view = "list"; // list | det
 let pid = null;
 let yf = "all";
 let cf = null;
+let itemSort = "date"; // "date" | "amount"
 let openNoteKey = null;
 
 let chartDefault = Storage.get(LS_KEYS.PROJE_CHART_DEF, "L");
@@ -443,9 +444,11 @@ export function renderProjectsView() {
 
     const list = base
       .filter((x) => !cf || (x.category || "Diğer") === cf)
-      .sort((a, b) => parseDateToTimestamp(b.date, false) - parseDateToTimestamp(a.date, false) || b.rowIndex - a.rowIndex);
+      .sort((a, b) => itemSort === "amount"
+        ? ((parseStrictAmt(b.amount) || 0) - (parseStrictAmt(a.amount) || 0) || b.rowIndex - a.rowIndex)
+        : (parseDateToTimestamp(b.date, false) - parseDateToTimestamp(a.date, false) || b.rowIndex - a.rowIndex));
 
-    html += `<div class="sh"><span>İşlemler</span></div>`;
+    html += `<div class="sh"><span>İşlemler</span><button type="button" class="chip${itemSort === "amount" ? " on" : ""}" data-pact="sort" style="padding:3px 9px;font-size:11px;">${itemSort === "amount" ? "Tutar ↓" : "Tarih ↓"}</button></div>`;
     if (base.length) {
       html += `<div class="proje-tot"><span>${cf ? esc(cf) : "Tüm kategoriler"} • ${yf === "all" ? "tüm zamanlar" : yf} • ${list.length} işlem</span><b>-€${formatNum(sumItems(list))}</b></div>`;
     }
@@ -539,6 +542,9 @@ function bindProjectEvents(root) {
     } else if (k === "cat") {
       cf = (v === "" || cf === v) ? null : v;
       openNoteKey = null;
+      renderProjectsView();
+    } else if (k === "sort") {
+      itemSort = itemSort === "date" ? "amount" : "date";
       renderProjectsView();
     } else if (k === "tx") {
       openNoteKey = openNoteKey === v ? null : v;

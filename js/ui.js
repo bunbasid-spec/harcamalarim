@@ -110,7 +110,7 @@ export function initGlobalSwipeEngine() {
     }
 
     if (swipeDrag.lock === "h") {
-      const clamped = Math.max(-(swipeDrag.maxW + 24), Math.min(0, swipeDrag.base + dx));
+      const clamped = Math.max(-swipeDrag.maxW, Math.min(0, swipeDrag.base + dx));
       swipeDrag.card.style.transform = `translateX(${clamped}px)`;
       swipeDrag.dx = dx;
     }

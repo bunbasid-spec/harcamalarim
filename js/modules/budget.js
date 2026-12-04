@@ -1075,7 +1075,7 @@ export function initBudgetModule() {
       const dailyNum = remNum > 0 ? remNum / remDays : 0;
 
       const line1 = `<div style="font-size:clamp(13px,3.6vw,15px);line-height:1.25;white-space:nowrap;">€${remStr} (€${limitClean})</div>`;
-      const line2 = AppState.currentSheet === "Mevcut Ay"
+      const line2 = AppState.activeSheet === "Mevcut Ay"
         ? `<div style="font-size:clamp(11px,3vw,12px);font-weight:600;color:var(--text-dim);margin-top:3px;line-height:1.2;white-space:nowrap;">€${formatNum(dailyNum)} • ${remDays} gün</div>`
         : "";
 

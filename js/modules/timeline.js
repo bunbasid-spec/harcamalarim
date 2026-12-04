@@ -302,7 +302,7 @@ function mountTimelineShell() {
       </div>
       <div class="filter-chip-bar" id="timelineFilterChipBar" style="margin-bottom:0; padding-bottom:4px;"></div>
     </div>
-    <div id="timelineListContainer" style="overflow-y:auto; max-height:calc(100dvh - 155px - var(--sat) - var(--nav-h)); padding-top:6px; padding-bottom:28px; -webkit-overflow-scrolling:touch;"></div>
+    <div id="timelineListContainer" style="padding-top:6px; padding-bottom:16px;"></div>
   `;
 
   document.getElementById("chkTimelineShowPaid").onchange = (e) => { tlShowPaid = e.target.checked; renderMainTimelineView(); };
