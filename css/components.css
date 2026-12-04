@@ -801,6 +801,14 @@
   color: #0f172a;
   box-shadow: 0 2px 6px rgba(245, 158, 11, 0.35);
 }
+.ctrl-sub-bar {
+  display: flex;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 3px;
+  border-radius: 10px;
+  gap: 4px;
+  margin-bottom: 12px;
+}
 
 .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .chip {
@@ -907,7 +915,7 @@
 .cal-item-left { display: flex; align-items: flex-start; gap: 8px; max-width: 65%; min-width: 0; }
 .cal-item-tag-box { flex-shrink: 0; margin-top: 1px; }
 .cal-item-col { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.cal-item-desc { font-weight: 600; font-size: 13px; color: #fff; word-break: break-word; line-height: 1.25; }
+.cal-item-desc { font-weight: 600; font-size: 13px; color: var(--text); word-break: break-word; line-height: 1.25; }
 .cal-item-sub { font-size: 11px; color: var(--text-dim); line-height: 1.2; }
 .cal-item-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px; white-space: nowrap; text-align: right; flex-shrink: 0; padding-left: 6px; }
 .cal-item-primary-amt { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }

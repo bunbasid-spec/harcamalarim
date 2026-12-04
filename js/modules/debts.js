@@ -590,8 +590,12 @@ export function initDebtsModule() {
     const acc = document.getElementById(accId);
     if (!acc) return;
     const wasOpen = acc.classList.contains("open");
+    listEl.querySelectorAll(".swipe-container").forEach((el) => el.classList.remove("open"));
     listEl.querySelectorAll(".accordion-body").forEach((el) => el.classList.remove("open"));
-    if (!wasOpen) acc.classList.add("open");
+    if (!wasOpen) {
+      acc.classList.add("open");
+      if (swc) swc.classList.add("open");
+    }
   });
 
   // Borç ekle modalı tür seçimi

@@ -66,6 +66,16 @@ function applyNightTheme(mode) {
   }
   meta.setAttribute("content", bgCol);
 
+  // iOS PWA üst safe-area alanını modal aç/kapa etkisindeki gibi yeniden boyat
+  if (document.body) {
+    const pulse = document.createElement("div");
+    pulse.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:99999;background:rgba(0,0,0,0.004);";
+    document.body.appendChild(pulse);
+    requestAnimationFrame(() => {
+      setTimeout(() => pulse.remove(), 60);
+    });
+  }
+
   const btn = document.getElementById("btnFabThemeToggle");
   if (btn) {
     if (m === "0") {

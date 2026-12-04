@@ -79,10 +79,6 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
-:root.theme-day .bn-item.active {
-  background: #e5e5ea;
-}
-
 :root.theme-day .fab-menu {
   background: #ffffff;
   border-color: #d1d1d6;
@@ -105,17 +101,50 @@
   background: #f7f7fa !important;
 }
 
+:root.theme-day .calendar-day-card,
+:root.theme-day .liq-card,
+:root.theme-day .template-item {
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+:root.theme-day .liq-row {
+  border-bottom-color: rgba(0, 0, 0, 0.07);
+}
+
 :root.theme-day .calendar-day-header {
-  background: #636366;
-  color: #ffffff;
+  background: #ffffff;
+  color: #1c1c1e;
 }
 
-:root.theme-day .calendar-day-header .calendar-day-num,
+:root.theme-day .calendar-day-header:active {
+  background: #f2f2f7;
+}
+
+:root.theme-day .calendar-day-header .calendar-day-num {
+  color: var(--accent);
+}
+
 :root.theme-day .calendar-day-header .calendar-day-name {
-  color: #ffffff;
+  color: var(--text-dim);
 }
 
-:root.theme-day .calendar-summary-bottom-card,
+:root.theme-day .calendar-day-body,
+:root.theme-day .accordion-body {
+  background: #f7f7fa;
+  border-top-color: #e5e5ea;
+}
+
+:root.theme-day .cal-item-row {
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+:root.theme-day .calendar-summary-bottom-card {
+  background: #ffffff;
+  border-color: #d1d1d6;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+}
+
 :root.theme-day .proje-tot {
   background: #f2f2f7;
   border-color: #d1d1d6;
@@ -123,8 +152,48 @@
 
 :root.theme-day .tabs,
 :root.theme-day .rep-seg,
-:root.theme-day .rep-sub-seg {
+:root.theme-day .rep-sub-seg,
+:root.theme-day .mini-view-switcher,
+:root.theme-day .ctrl-sub-bar,
+:root.theme-day .filter-pill-switch {
   background: #dcdce0;
+}
+
+:root.theme-day .fp-btn {
+  color: #48484a;
+}
+
+:root.theme-day .fp-btn#btnDebtActive.active,
+:root.theme-day .fp-btn#btnDebtArchive.active {
+  color: #ffffff;
+}
+
+:root.theme-day .mini-view-btn {
+  color: #48484a;
+}
+
+:root.theme-day .mini-view-btn.active {
+  color: #ffffff;
+}
+
+:root.theme-day .ctrl-sub-bar button[data-csub][style*="var(--green)"],
+:root.theme-day .ctrl-sub-bar button[data-csub][style*="var(--orange)"],
+:root.theme-day .ctrl-sub-bar button[data-csub][style*="var(--red)"] {
+  color: #ffffff !important;
+}
+
+:root.theme-day .tab-btn {
+  color: #48484a;
+}
+
+:root.theme-day .tab-btn#tab-card.active,
+:root.theme-day .tab-btn#tab-manual.active,
+:root.theme-day .tab-btn#tab-tr.active,
+:root.theme-day .tab-btn#tab-income.active,
+:root.theme-day .tab-btn#tab-debt-give.active,
+:root.theme-day .tab-btn#tab-debt-get.active,
+:root.theme-day .tab-btn#tab-debt-history.active {
+  color: #ffffff;
 }
 
 :root.theme-day .tab-search-trigger,

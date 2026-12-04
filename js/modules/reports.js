@@ -184,7 +184,7 @@ async function renderControlPanel(body) {
         </div>
       </div>
 
-      <div style="display:flex; background:rgba(255,255,255,0.06); padding:3px; border-radius:10px; gap:4px; margin-bottom:12px;">
+      <div class="ctrl-sub-bar">
         <button type="button" data-csub="odenen" style="flex:1; border:none; padding:8px 0; border-radius:7px; font-weight:700; font-size:12px; cursor:pointer; background:${isOdenen ? "var(--green)" : "transparent"}; color:${isOdenen ? "#000" : "var(--text-dim)"};">Ödenenler (${countOdenen})</button>
         <button type="button" data-csub="all" style="flex:0.45; max-width:55px; border:none; padding:8px 0; border-radius:7px; font-weight:700; font-size:12px; cursor:pointer; background:${isAll ? "var(--orange)" : "transparent"}; color:${isAll ? "#000" : "var(--text-dim)"};">(${countAll})</button>
         <button type="button" data-csub="kalan" style="flex:1; border:none; padding:8px 0; border-radius:7px; font-weight:700; font-size:12px; cursor:pointer; background:${isKalan ? "var(--red)" : "transparent"}; color:${isKalan ? "#fff" : "var(--text-dim)"};">Kalanlar (${countKalan})</button>
