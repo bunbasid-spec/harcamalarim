@@ -82,17 +82,17 @@ function chartSvg(vis, sel) {
     s += `<g data-m="${esc(m.sheet)}" opacity="${on ? 1 : 0.42}" style="cursor:pointer;">
       <clipPath id="${cid}"><rect x="${x}" y="${yt}" width="${bw}" height="${hh}" rx="9"/></clipPath>
       <g clip-path="url(#${cid})">${segs}${m.current ? `<rect x="${x}" y="${yt}" width="${bw}" height="${hh}" fill="url(#hatch${seq})"/>` : ""}</g>
-      ${m.current ? `<rect x="${x}" y="${yt}" width="${bw}" height="${hh}" rx="9" fill="none" stroke="#f8fafc" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>` : ""}
+      ${m.current ? `<rect x="${x}" y="${yt}" width="${bw}" height="${hh}" rx="9" fill="none" stroke="var(--text)" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>` : ""}
       <rect x="${i * slot}" y="${top - 12}" width="${slot}" height="${base - top + 38}" fill="transparent" rx="8"/>
     </g>`;
 
     if (on) {
-      s += `<text x="${x + bw / 2}" y="${yt - 7}" font-size="12" font-weight="700" text-anchor="middle" fill="#f8fafc">€${formatInt(val(m))}</text>`;
+      s += `<text x="${x + bw / 2}" y="${yt - 7}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--text)">€${formatInt(val(m))}</text>`;
     }
     if (i % step === 0 || i === n - 1 || on) {
       let lbl = m.short;
       if (n > 6 && (i === 0 || m.month === 0)) lbl += " ’" + String(m.year).slice(-2);
-      s += `<text x="${x + bw / 2}" y="${base + 18}" font-size="12" text-anchor="middle" fill="${on ? "#f8fafc" : "#94a3b8"}" font-weight="${on ? 700 : 500}">${esc(lbl)}</text>`;
+      s += `<text x="${x + bw / 2}" y="${base + 18}" font-size="12" text-anchor="middle" fill="${on ? "var(--text)" : "var(--text-dim)"}" font-weight="${on ? 700 : 500}">${esc(lbl)}</text>`;
     }
   });
 
@@ -252,7 +252,7 @@ export function renderChartsView() {
   KEYS.forEach((k) => {
     const v = sel[k];
     const sh = t > 0 ? (v / t) * 100 : 0;
-    h += `<div style="margin-top:12px;"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;"><span style="display:inline-flex;align-items:center;"><i style="width:8px;height:8px;border-radius:50%;background:${CAT[k].c};display:inline-block;margin-right:8px;"></i>${CAT[k].n}</span><span>€${formatNum(v)} • %${Math.round(sh)}</span></div><div style="height:6px;border-radius:3px;background:#334155;margin-top:5px;overflow:hidden;"><div style="height:100%;width:${sh}%;background:${CAT[k].c};transition:width .35s ease;"></div></div></div>`;
+    h += `<div style="margin-top:12px;"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;"><span style="display:inline-flex;align-items:center;"><i style="width:8px;height:8px;border-radius:50%;background:${CAT[k].c};display:inline-block;margin-right:8px;"></i>${CAT[k].n}</span><span>€${formatNum(v)} • %${Math.round(sh)}</span></div><div style="height:6px;border-radius:3px;background:var(--border);margin-top:5px;overflow:hidden;"><div style="height:100%;width:${sh}%;background:${CAT[k].c};transition:width .35s ease;"></div></div></div>`;
   });
   h += `</div>`;
 

@@ -41,3 +41,139 @@
 :root.theme-night .proje-tot {
   background: #0d1526;
 }
+
+/* GÜNDÜZ MODU (Açık iOS gri-beyaz tema) */
+:root.theme-day {
+  --bg: #e5e5ea;
+  --bg-elevated: #f2f2f7;
+  --card-bg: #ffffff;
+  --card-alt: #f2f2f7;
+  --accent: #0284c7;
+  --primary-blue: #007aff;
+  --text: #1c1c1e;
+  --text-dim: #6c6c70;
+  --border: #d1d1d6;
+  --green: #059669;
+  --red: #dc2626;
+  --orange: #d97706;
+  --purple: #9333ea;
+  --teal: #0d9488;
+}
+
+:root.theme-day .topbar {
+  background: rgba(229, 229, 234, 0.94);
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+:root.theme-day .tb-icon-btn,
+:root.theme-day .tb-month-wrap {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: #d1d1d6;
+  color: #1c1c1e;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+:root.theme-day .bottom-nav {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+:root.theme-day .bn-item.active {
+  background: #e5e5ea;
+}
+
+:root.theme-day .fab-menu {
+  background: #ffffff;
+  border-color: #d1d1d6;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+}
+
+:root.theme-day .fab-menu-btn:active {
+  background: #f2f2f7;
+}
+
+:root.theme-day .summary-card,
+:root.theme-day .item-card,
+:root.theme-day .liq-card,
+:root.theme-day .hero,
+:root.theme-day .proje-card2 {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+:root.theme-day .item-card.pending-card {
+  background: #f7f7fa !important;
+}
+
+:root.theme-day .calendar-day-header {
+  background: #636366;
+  color: #ffffff;
+}
+
+:root.theme-day .calendar-day-header .calendar-day-num,
+:root.theme-day .calendar-day-header .calendar-day-name {
+  color: #ffffff;
+}
+
+:root.theme-day .calendar-summary-bottom-card,
+:root.theme-day .proje-tot {
+  background: #f2f2f7;
+  border-color: #d1d1d6;
+}
+
+:root.theme-day .tabs,
+:root.theme-day .rep-seg,
+:root.theme-day .rep-sub-seg {
+  background: #dcdce0;
+}
+
+:root.theme-day .tab-search-trigger,
+:root.theme-day .search-clear-btn {
+  background: rgba(0, 0, 0, 0.06);
+  color: #3a3a3c;
+}
+
+:root.theme-day .form-input,
+:root.theme-day select.form-input,
+:root.theme-day .combobox-dropdown {
+  background: #ffffff;
+  border-color: #d1d1d6;
+  color: #1c1c1e;
+}
+
+:root.theme-day .cbox,
+:root.theme-day .modal-content {
+  background: #ffffff;
+  border-color: #d1d1d6;
+  color: #1c1c1e;
+}
+
+:root.theme-day .copt {
+  background: #f2f2f7;
+  border-color: #d1d1d6;
+  color: #1c1c1e;
+}
+
+:root.theme-day .copt.cur {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+}
+
+:root.theme-day .copt.danger {
+  background: var(--red);
+  border-color: var(--red);
+  color: #ffffff;
+}
+
+:root.theme-day .cclose,
+:root.theme-day .btn-cancel {
+  background: #e5e5ea;
+  border-color: #d1d1d6;
+  color: #1c1c1e;
+}
+
+:root.theme-day .toast {
+  background: #1c1c1e;
+  color: #ffffff;
+}

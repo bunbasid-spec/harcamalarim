@@ -1,4 +1,4 @@
-﻿import { apiGet, apiPost } from "../api.js";
+import { apiGet, apiPost } from "../api.js";
 import { AppState } from "../state.js";
 import { esc, parseAmountToNum, formatNum } from "../format.js";
 import { showToast, openCenterModal, closeCenterModal } from "../ui.js";
@@ -232,13 +232,13 @@ async function renderControlPanel(body) {
           const sumTwo = allSp + allN26;
           const hasSec = allNak > 0 || allC24 > 0 || allOth > 0;
           html += `<div class="liq-section-title">${rIcon("bank", "var(--orange)")}Diğer Giderler</div><div class="liq-card" style="border-left:4px solid var(--orange);">`;
-          if (allSp > 0) html += `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}Sparkasse</span><span style="font-weight:600; color:#fff;">€${formatNum(allSp)}</span></div>`;
-          if (allN26 > 0) html += `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}N26</span><span style="font-weight:600; color:#fff;">€${formatNum(allN26)}</span></div>`;
+          if (allSp > 0) html += `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}Sparkasse</span><span style="font-weight:600; color:var(--text);">€${formatNum(allSp)}</span></div>`;
+          if (allN26 > 0) html += `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}N26</span><span style="font-weight:600; color:var(--text);">€${formatNum(allN26)}</span></div>`;
           if (hasSec) {
             if (allSp > 0 && allN26 > 0) html += `<div class="liq-row total-row" style="color:var(--orange);"><span>Toplam</span><span>€${formatNum(sumTwo)}</span></div>`;
-            if (allNak > 0) html += `<div class="liq-row"><span>${rIcon("cash", "var(--green)")}Nakit</span><span style="font-weight:600; color:#fff;">€${formatNum(allNak)}</span></div>`;
-            if (allC24 > 0) html += `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}C24</span><span style="font-weight:600; color:#fff;">€${formatNum(allC24)}</span></div>`;
-            if (allOth > 0) html += `<div class="liq-row"><span>Diğer</span><span style="font-weight:600; color:#fff;">€${formatNum(allOth)}</span></div>`;
+            if (allNak > 0) html += `<div class="liq-row"><span>${rIcon("cash", "var(--green)")}Nakit</span><span style="font-weight:600; color:var(--text);">€${formatNum(allNak)}</span></div>`;
+            if (allC24 > 0) html += `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}C24</span><span style="font-weight:600; color:var(--text);">€${formatNum(allC24)}</span></div>`;
+            if (allOth > 0) html += `<div class="liq-row"><span>Diğer</span><span style="font-weight:600; color:var(--text);">€${formatNum(allOth)}</span></div>`;
           }
           html += `<div class="liq-row total-row" style="color:var(--orange);"><span>Toplam Diğer Giderler</span><span>€${formatNum(allMan)}</span></div></div>`;
         }
@@ -246,10 +246,10 @@ async function renderControlPanel(body) {
         const allTrT = totalPaidTrTRY + totalRemTrTRY, allTrE = totalPaidTrEUR + totalRemTrEUR;
         if (allTrT > 0 || pendingTrItems.length || paidTrItems.length) {
           html += `<div class="liq-section-title">${rIcon("globe", "var(--purple)")}TR Ödemeler</div><div class="liq-card" style="border-left:4px solid var(--purple);">`;
-          if (allW > 0) html += `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}World Eko</span><span style="font-weight:600; color:#fff;">₺${formatNum(allW)}</span></div>`;
-          if (allE > 0) html += `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Enpara</span><span style="font-weight:600; color:#fff;">₺${formatNum(allE)}</span></div>`;
-          if (allF > 0) html += `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Free</span><span style="font-weight:600; color:#fff;">₺${formatNum(allF)}</span></div>`;
-          if (allOt > 0) html += `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Diğer</span><span style="font-weight:600; color:#fff;">₺${formatNum(allOt)}</span></div>`;
+          if (allW > 0) html += `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}World Eko</span><span style="font-weight:600; color:var(--text);">₺${formatNum(allW)}</span></div>`;
+          if (allE > 0) html += `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Enpara</span><span style="font-weight:600; color:var(--text);">₺${formatNum(allE)}</span></div>`;
+          if (allF > 0) html += `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Free</span><span style="font-weight:600; color:var(--text);">₺${formatNum(allF)}</span></div>`;
+          if (allOt > 0) html += `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Diğer</span><span style="font-weight:600; color:var(--text);">₺${formatNum(allOt)}</span></div>`;
           html += `<div class="liq-row total-row" style="color:var(--purple);"><span>Toplam TR Ödemeleri</span><span style="text-align:right;">₺${formatNum(allTrT)}<div style="font-size:11px;font-weight:normal;color:var(--text-dim);margin-top:2px;">~€${formatNum(allTrE)}</div></span></div></div>`;
         }
         html += `
@@ -304,23 +304,23 @@ async function renderControlPanel(body) {
         const sumTwo = curSp + curN26;
         const hasSec = curNak > 0 || curC24 > 0 || curOth > 0;
         html += `<div class="liq-section-title">${rIcon("bank", "var(--orange)")}${prefix} Diğer Giderler</div><div class="liq-card" style="border-left:4px solid var(--orange);">`;
-        if (curSp > 0) html += `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}Sparkasse</span><span style="font-weight:600; color:#fff;">€${formatNum(curSp)}</span></div>`;
-        if (curN26 > 0) html += `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}N26</span><span style="font-weight:600; color:#fff;">€${formatNum(curN26)}</span></div>`;
+        if (curSp > 0) html += `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}Sparkasse</span><span style="font-weight:600; color:var(--text);">€${formatNum(curSp)}</span></div>`;
+        if (curN26 > 0) html += `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}N26</span><span style="font-weight:600; color:var(--text);">€${formatNum(curN26)}</span></div>`;
         if (hasSec) {
           if (curSp > 0 && curN26 > 0) html += `<div class="liq-row total-row" style="color:var(--orange);"><span>Toplam</span><span>€${formatNum(sumTwo)}</span></div>`;
-          if (curNak > 0) html += `<div class="liq-row"><span>${rIcon("cash", "var(--green)")}Nakit</span><span style="font-weight:600; color:#fff;">€${formatNum(curNak)}</span></div>`;
-          if (curC24 > 0) html += `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}C24</span><span style="font-weight:600; color:#fff;">€${formatNum(curC24)}</span></div>`;
-          if (curOth > 0) html += `<div class="liq-row"><span>Diğer</span><span style="font-weight:600; color:#fff;">€${formatNum(curOth)}</span></div>`;
+          if (curNak > 0) html += `<div class="liq-row"><span>${rIcon("cash", "var(--green)")}Nakit</span><span style="font-weight:600; color:var(--text);">€${formatNum(curNak)}</span></div>`;
+          if (curC24 > 0) html += `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}C24</span><span style="font-weight:600; color:var(--text);">€${formatNum(curC24)}</span></div>`;
+          if (curOth > 0) html += `<div class="liq-row"><span>Diğer</span><span style="font-weight:600; color:var(--text);">€${formatNum(curOth)}</span></div>`;
         }
         html += `<div class="liq-row total-row" style="color:var(--orange);"><span>${prefix} Diğer Giderler</span><span>€${formatNum(curManual)}</span></div></div>`;
       }
 
       if (curTrT > 0 || (!isOdenen && pendingTrItems.length) || (isOdenen && paidTrItems.length)) {
         html += `<div class="liq-section-title">${rIcon("globe", "var(--purple)")}${prefix} TR Ödemeler</div><div class="liq-card" style="border-left:4px solid var(--purple);">`;
-        if (curW > 0) html += `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}World Eko</span><span style="font-weight:600; color:#fff;">₺${formatNum(curW)}</span></div>`;
-        if (curE > 0) html += `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Enpara</span><span style="font-weight:600; color:#fff;">₺${formatNum(curE)}</span></div>`;
-        if (curF > 0) html += `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Free</span><span style="font-weight:600; color:#fff;">₺${formatNum(curF)}</span></div>`;
-        if (curOt > 0) html += `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Diğer</span><span style="font-weight:600; color:#fff;">₺${formatNum(curOt)}</span></div>`;
+        if (curW > 0) html += `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}World Eko</span><span style="font-weight:600; color:var(--text);">₺${formatNum(curW)}</span></div>`;
+        if (curE > 0) html += `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Enpara</span><span style="font-weight:600; color:var(--text);">₺${formatNum(curE)}</span></div>`;
+        if (curF > 0) html += `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Free</span><span style="font-weight:600; color:var(--text);">₺${formatNum(curF)}</span></div>`;
+        if (curOt > 0) html += `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Diğer</span><span style="font-weight:600; color:var(--text);">₺${formatNum(curOt)}</span></div>`;
         html += `<div class="liq-row total-row" style="color:var(--purple);"><span>${prefix} TR Ödemeleri</span><span style="text-align:right;">₺${formatNum(curTrT)}<div style="font-size:11px;font-weight:normal;color:var(--text-dim);margin-top:2px;">~€${formatNum(curTrE)}</div></span></div></div>`;
       }
 
@@ -391,7 +391,7 @@ async function renderControlPanel(body) {
               <div style="font-size:11px; color:var(--text-dim); margin-top:2px;">${cardSubDesc}</div>
             </div>
           </div>
-          <div style="font-weight:700; font-size:14px; color:#fff;">€${formatNum(targetCardAmt)}</div>
+          <div style="font-weight:700; font-size:14px; color:var(--text);">€${formatNum(targetCardAmt)}</div>
         </label>
       `;
     }
@@ -414,7 +414,7 @@ async function renderControlPanel(body) {
               <div style="font-size:11px; color:var(--text-dim); margin-top:2px;">${subInfo}</div>
             </div>
           </div>
-          <div style="font-weight:700; font-size:14px; color:#fff;">€${formatNum(numAmt)}</div>
+          <div style="font-weight:700; font-size:14px; color:var(--text);">€${formatNum(numAmt)}</div>
         </label>
       `;
     });
@@ -433,7 +433,7 @@ async function renderControlPanel(body) {
               <div style="font-size:11px; color:var(--text-dim); margin-top:2px;">${subInfo}</div>
             </div>
           </div>
-          <div style="font-weight:700; font-size:14px; color:#fff;">€${formatNum(amtEUR)}</div>
+          <div style="font-weight:700; font-size:14px; color:var(--text);">€${formatNum(amtEUR)}</div>
         </label>
       `;
     });
@@ -578,17 +578,17 @@ async function renderPastPanel(body) {
       <div class="liq-card" style="border-left:4px solid var(--accent);">
         <div class="liq-row">
           <span style="font-weight:700; color:var(--accent);">Kart Harcama Limiti (€${formatNum(targetCardLimit)})</span>
-          <span style="font-weight:700; color:#fff;">€${formatNum(actualCardSpent)}</span>
+          <span style="font-weight:700; color:var(--text);">€${formatNum(actualCardSpent)}</span>
         </div>
       </div>
 
       <div class="liq-section-title">${rIcon("bank", "var(--orange)")}Diğer Giderler</div>
       <div class="liq-card" style="border-left:4px solid var(--orange);">
-        ${sumSp > 0 ? `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}Sparkasse</span><span style="font-weight:600; color:#fff;">€${formatNum(sumSp)}</span></div>` : ""}
-        ${sumN26 > 0 ? `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}N26</span><span style="font-weight:600; color:#fff;">€${formatNum(sumN26)}</span></div>` : ""}
-        ${sumC24 > 0 ? `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}C24</span><span style="font-weight:600; color:#fff;">€${formatNum(sumC24)}</span></div>` : ""}
-        ${sumNak > 0 ? `<div class="liq-row"><span>${rIcon("cash", "var(--green)")}Nakit</span><span style="font-weight:600; color:#fff;">€${formatNum(sumNak)}</span></div>` : ""}
-        ${sumOth > 0 ? `<div class="liq-row"><span>Diğer</span><span style="font-weight:600; color:#fff;">€${formatNum(sumOth)}</span></div>` : ""}
+        ${sumSp > 0 ? `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}Sparkasse</span><span style="font-weight:600; color:var(--text);">€${formatNum(sumSp)}</span></div>` : ""}
+        ${sumN26 > 0 ? `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}N26</span><span style="font-weight:600; color:var(--text);">€${formatNum(sumN26)}</span></div>` : ""}
+        ${sumC24 > 0 ? `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}C24</span><span style="font-weight:600; color:var(--text);">€${formatNum(sumC24)}</span></div>` : ""}
+        ${sumNak > 0 ? `<div class="liq-row"><span>${rIcon("cash", "var(--green)")}Nakit</span><span style="font-weight:600; color:var(--text);">€${formatNum(sumNak)}</span></div>` : ""}
+        ${sumOth > 0 ? `<div class="liq-row"><span>Diğer</span><span style="font-weight:600; color:var(--text);">€${formatNum(sumOth)}</span></div>` : ""}
         <div class="liq-row total-row" style="color:var(--orange);">
           <span style="display:flex; align-items:center; gap:6px;">Toplam Diğer Giderler <span data-go-tab="manual" style="cursor:pointer; font-size:14px;">↗</span></span>
           <span>€${formatNum(totalMan)}</span>
@@ -598,10 +598,10 @@ async function renderPastPanel(body) {
       <div class="liq-section-title">${rIcon("globe", "var(--purple)")}TR Ödemeler</div>
       <div class="liq-card" style="border-left:4px solid var(--purple);">
         ${sumW + sumE + sumF + sumOt === 0 ? `<div style="font-size:12px; color:var(--text-dim); padding:4px 0;">Bu ay için kayıtlı TR ödemesi bulunamadı.</div>` : `
-          ${sumW > 0 ? `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}World Eko</span><span style="font-weight:600; color:#fff;">₺${formatNum(sumW)}</span></div>` : ""}
-          ${sumE > 0 ? `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Enpara</span><span style="font-weight:600; color:#fff;">₺${formatNum(sumE)}</span></div>` : ""}
-          ${sumF > 0 ? `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Free</span><span style="font-weight:600; color:#fff;">₺${formatNum(sumF)}</span></div>` : ""}
-          ${sumOt > 0 ? `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Diğer</span><span style="font-weight:600; color:#fff;">₺${formatNum(sumOt)}</span></div>` : ""}
+          ${sumW > 0 ? `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}World Eko</span><span style="font-weight:600; color:var(--text);">₺${formatNum(sumW)}</span></div>` : ""}
+          ${sumE > 0 ? `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Enpara</span><span style="font-weight:600; color:var(--text);">₺${formatNum(sumE)}</span></div>` : ""}
+          ${sumF > 0 ? `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Free</span><span style="font-weight:600; color:var(--text);">₺${formatNum(sumF)}</span></div>` : ""}
+          ${sumOt > 0 ? `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Diğer</span><span style="font-weight:600; color:var(--text);">₺${formatNum(sumOt)}</span></div>` : ""}
           <div class="liq-row total-row" style="color:var(--purple);">
             <span style="display:flex; align-items:center; gap:6px;">Toplam TR Ödemeleri <span data-go-tab="tr" style="cursor:pointer; font-size:14px;">↗</span></span>
             <span style="text-align:right;">₺${formatNum(totalTrT)}<div style="font-size:11px;font-weight:normal;color:var(--text-dim);margin-top:2px;">~€${formatNum(totalTrE)}</div></span>
@@ -620,7 +620,7 @@ async function renderPastPanel(body) {
         </div>
         <div id="pastIncBody" style="display:none; margin-top:10px; padding-top:8px; border-top:1px dashed rgba(255,255,255,0.08);">
           ${incList.length === 0 ? `<div style="font-size:12px; color:var(--text-dim);">Kayıtlı gelir kalemi bulunamadı.</div>` : incList.map((inc) => `
-            <div class="liq-row"><span>${esc(inc.merchant || "Açıklamasız")}</span><span style="font-weight:600; color:#fff;">€${formatNum(parseAmountToNum(inc.amount))}</span></div>
+            <div class="liq-row"><span>${esc(inc.merchant || "Açıklamasız")}</span><span style="font-weight:600; color:var(--text);">€${formatNum(parseAmountToNum(inc.amount))}</span></div>
           `).join("") + `
             <div class="liq-row total-row" style="color:var(--green);">
               <span style="display:flex; align-items:center; gap:6px;">Toplam Gelir <span data-go-tab="income" style="cursor:pointer; font-size:14px;">↗</span></span>
@@ -640,8 +640,8 @@ async function renderPastPanel(body) {
           <div id="pastBalArr" style="font-size:12px; color:var(--accent); font-weight:bold;">Gizle ▲</div>
         </div>
         <div id="pastBalBody" style="display:block; margin-top:10px; padding-top:8px; border-top:1px dashed rgba(255,255,255,0.08);">
-          <div class="liq-row"><span>Toplam Yapılan Harcama</span><span style="font-weight:600; color:#fff;">€${formatNum(totalPaid)}</span></div>
-          <div class="liq-row"><span>Toplam Gelir</span><span style="font-weight:600; color:#fff;">€${formatNum(totalInc)}</span></div>
+          <div class="liq-row"><span>Toplam Yapılan Harcama</span><span style="font-weight:600; color:var(--text);">€${formatNum(totalPaid)}</span></div>
+          <div class="liq-row"><span>Toplam Gelir</span><span style="font-weight:600; color:var(--text);">€${formatNum(totalInc)}</span></div>
           <div class="liq-row total-row" style="color:${isNetPos ? "var(--green)" : "var(--red)"};">
             <span style="display:flex; align-items:center; gap:6px;">Net Kalan <span data-go-tab="card" style="cursor:pointer; font-size:14px;">↗</span></span>
             <span>${isNetPos ? "+" : ""}€${formatNum(netFinal)}</span>
@@ -759,19 +759,19 @@ async function renderLiquidityPanel(body) {
         <div class="liq-card" style="border-left:4px solid var(--accent);">
           <div class="liq-row">
             <span style="font-weight:700; color:var(--accent);">Kart Harcama Limiti (€${formatNum(targetCardLimit)})</span>
-            <span style="font-weight:700; color:#fff;">€${formatNum(actualCardSpent)}</span>
+            <span style="font-weight:700; color:var(--text);">€${formatNum(actualCardSpent)}</span>
           </div>
         </div>
 
         <div class="liq-section-title">${rIcon("bank", "var(--orange)")}Diğer Giderler</div>
         <div class="liq-card" style="border-left:4px solid var(--orange);">
-          <div class="liq-row"><span>${rIcon("bank", "var(--orange)")}Sparkasse</span><span style="font-weight:600; color:#fff;">€${formatNum(sumSp)}</span></div>
-          <div class="liq-row"><span>${rIcon("bank", "var(--orange)")}N26</span><span style="font-weight:600; color:#fff;">€${formatNum(sumN26)}</span></div>
+          <div class="liq-row"><span>${rIcon("bank", "var(--orange)")}Sparkasse</span><span style="font-weight:600; color:var(--text);">€${formatNum(sumSp)}</span></div>
+          <div class="liq-row"><span>${rIcon("bank", "var(--orange)")}N26</span><span style="font-weight:600; color:var(--text);">€${formatNum(sumN26)}</span></div>
           ${hasSecondary ? `
             <div class="liq-row total-row" style="color:var(--orange);"><span>Toplam</span><span>€${formatNum(sumMainTwo)}</span></div>
-            ${sumNak > 0 ? `<div class="liq-row"><span>${rIcon("cash", "var(--green)")}Nakit</span><span style="font-weight:600; color:#fff;">€${formatNum(sumNak)}</span></div>` : ""}
-            ${sumC24 > 0 ? `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}C24</span><span style="font-weight:600; color:#fff;">€${formatNum(sumC24)}</span></div>` : ""}
-            ${sumOth > 0 ? `<div class="liq-row"><span>Diğer</span><span style="font-weight:600; color:#fff;">€${formatNum(sumOth)}</span></div>` : ""}
+            ${sumNak > 0 ? `<div class="liq-row"><span>${rIcon("cash", "var(--green)")}Nakit</span><span style="font-weight:600; color:var(--text);">€${formatNum(sumNak)}</span></div>` : ""}
+            ${sumC24 > 0 ? `<div class="liq-row"><span>${rIcon("bank", "var(--orange)")}C24</span><span style="font-weight:600; color:var(--text);">€${formatNum(sumC24)}</span></div>` : ""}
+            ${sumOth > 0 ? `<div class="liq-row"><span>Diğer</span><span style="font-weight:600; color:var(--text);">€${formatNum(sumOth)}</span></div>` : ""}
           ` : ""}
           <div class="liq-row total-row" style="color:var(--orange);"><span>Toplam Diğer Giderler</span><span>€${formatNum(totalMan)}</span></div>
         </div>
@@ -779,10 +779,10 @@ async function renderLiquidityPanel(body) {
         <div class="liq-section-title">${rIcon("globe", "var(--purple)")}TR Ödemeler</div>
         <div class="liq-card" style="border-left:4px solid var(--purple);">
           ${sumW + sumE + sumF + sumOt === 0 ? `<div style="font-size:12px; color:var(--text-dim); padding:4px 0;">Bu ay için kayıtlı TR ödemesi bulunamadı.</div>` : `
-            ${sumW > 0 ? `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}World Eko</span><span style="font-weight:600; color:#fff;">₺${formatNum(sumW)}</span></div>` : ""}
-            ${sumE > 0 ? `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Enpara</span><span style="font-weight:600; color:#fff;">₺${formatNum(sumE)}</span></div>` : ""}
-            ${sumF > 0 ? `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Free</span><span style="font-weight:600; color:#fff;">₺${formatNum(sumF)}</span></div>` : ""}
-            ${sumOt > 0 ? `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Diğer</span><span style="font-weight:600; color:#fff;">₺${formatNum(sumOt)}</span></div>` : ""}
+            ${sumW > 0 ? `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}World Eko</span><span style="font-weight:600; color:var(--text);">₺${formatNum(sumW)}</span></div>` : ""}
+            ${sumE > 0 ? `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Enpara</span><span style="font-weight:600; color:var(--text);">₺${formatNum(sumE)}</span></div>` : ""}
+            ${sumF > 0 ? `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Free</span><span style="font-weight:600; color:var(--text);">₺${formatNum(sumF)}</span></div>` : ""}
+            ${sumOt > 0 ? `<div class="liq-row"><span>${rIcon("card", "var(--purple)")}Diğer</span><span style="font-weight:600; color:var(--text);">₺${formatNum(sumOt)}</span></div>` : ""}
             <div class="liq-row total-row" style="color:var(--purple);">
               <span>Toplam TR Ödemeleri</span>
               <span style="text-align:right;">₺${formatNum(totalTrT)}<div style="font-size:11px;font-weight:normal;color:var(--text-dim);margin-top:2px;">~€${formatNum(totalTrE)}</div></span>
@@ -801,7 +801,7 @@ async function renderLiquidityPanel(body) {
           </div>
           <div id="liqIncBody" style="display:none; margin-top:10px; padding-top:8px; border-top:1px dashed rgba(255,255,255,0.08);">
             ${incList.length === 0 ? `<div style="font-size:12px; color:var(--text-dim);">Kayıtlı gelir kalemi bulunamadı.</div>` : incList.map((inc) => `
-              <div class="liq-row"><span>${esc(inc.merchant || "Açıklamasız")}</span><span style="font-weight:600; color:#fff;">€${formatNum(parseAmountToNum(inc.amount))}</span></div>
+              <div class="liq-row"><span>${esc(inc.merchant || "Açıklamasız")}</span><span style="font-weight:600; color:var(--text);">€${formatNum(parseAmountToNum(inc.amount))}</span></div>
             `).join("") + `
               <div class="liq-row total-row" style="color:var(--green);"><span>Toplam Gelir</span><span>€${formatNum(totalInc)}</span></div>
             `}
@@ -818,8 +818,8 @@ async function renderLiquidityPanel(body) {
             <div id="liqBalArr" style="font-size:12px; color:var(--accent); font-weight:bold;">Gizle ▲</div>
           </div>
           <div id="liqBalBody" style="display:block; margin-top:10px; padding-top:8px; border-top:1px dashed rgba(255,255,255,0.08);">
-            <div class="liq-row"><span>Toplam Yapılan Harcama</span><span style="font-weight:600; color:#fff;">€${formatNum(totalPaid)}</span></div>
-            <div class="liq-row"><span>Toplam Gelir</span><span style="font-weight:600; color:#fff;">€${formatNum(totalInc)}</span></div>
+            <div class="liq-row"><span>Toplam Yapılan Harcama</span><span style="font-weight:600; color:var(--text);">€${formatNum(totalPaid)}</span></div>
+            <div class="liq-row"><span>Toplam Gelir</span><span style="font-weight:600; color:var(--text);">€${formatNum(totalInc)}</span></div>
             <div class="liq-row total-row" style="color:${isNetPos ? "var(--green)" : "var(--red)"};"><span>Net Kalan</span><span>${isNetPos ? "+" : ""}€${formatNum(netBuffer)}</span></div>
           </div>
         </div>
@@ -865,27 +865,27 @@ async function renderLiquidityPanel(body) {
               <div style="font-size:11px; color:var(--text-dim); margin-top:2px;">Kart Harcama Limiti</div>
             </div>
           </div>
-          <div style="font-weight:700; font-size:14px; color:#fff;">€${formatNum(targetCardLimit)}</div>
+          <div style="font-weight:700; font-size:14px; color:var(--text);">€${formatNum(targetCardLimit)}</div>
         </label>
         <label class="template-item">
           <div style="display:flex; align-items:center;">
             <input type="checkbox" class="chk-summary" data-eur="${sumSp}" data-try="0" checked>
             <div><div style="font-weight:600; font-size:13px;"><span class="template-tag tag-manual">HESAP</span>Sparkasse</div><div style="font-size:11px; color:var(--text-dim); margin-top:2px;">Diğer Giderler</div></div>
           </div>
-          <div style="font-weight:700; font-size:14px; color:#fff;">€${formatNum(sumSp)}</div>
+          <div style="font-weight:700; font-size:14px; color:var(--text);">€${formatNum(sumSp)}</div>
         </label>
         <label class="template-item">
           <div style="display:flex; align-items:center;">
             <input type="checkbox" class="chk-summary" data-eur="${sumN26}" data-try="0" checked>
             <div><div style="font-weight:600; font-size:13px;"><span class="template-tag tag-manual">HESAP</span>N26</div><div style="font-size:11px; color:var(--text-dim); margin-top:2px;">Diğer Giderler</div></div>
           </div>
-          <div style="font-weight:700; font-size:14px; color:#fff;">€${formatNum(sumN26)}</div>
+          <div style="font-weight:700; font-size:14px; color:var(--text);">€${formatNum(sumN26)}</div>
         </label>
     `;
     const addManChk = (label, val) => val > 0 ? `
       <label class="template-item">
         <div style="display:flex; align-items:center;"><input type="checkbox" class="chk-summary" data-eur="${val}" data-try="0" checked><div><div style="font-weight:600; font-size:13px;"><span class="template-tag tag-manual">HESAP</span>${label}</div><div style="font-size:11px; color:var(--text-dim); margin-top:2px;">Diğer Giderler</div></div></div>
-        <div style="font-weight:700; font-size:14px; color:#fff;">€${formatNum(val)}</div>
+        <div style="font-weight:700; font-size:14px; color:var(--text);">€${formatNum(val)}</div>
       </label>` : "";
     const addTrChk = (label, tryV) => {
       if (tryV <= 0) return "";
@@ -893,7 +893,7 @@ async function renderLiquidityPanel(body) {
       return `
         <label class="template-item">
           <div style="display:flex; align-items:center;"><input type="checkbox" class="chk-summary" data-eur="${eurV}" data-try="${tryV}" checked><div><div style="font-weight:600; font-size:13px;"><span class="template-tag tag-tr">TR KART</span>${label}</div><div style="font-size:11px; color:var(--text-dim); margin-top:2px;">₺${formatNum(tryV)}</div></div></div>
-          <div style="font-weight:700; font-size:14px; color:#fff;">€${formatNum(eurV)}</div>
+          <div style="font-weight:700; font-size:14px; color:var(--text);">€${formatNum(eurV)}</div>
         </label>`;
     };
     pHtml += addManChk("C24", sumC24) + addManChk("Nakit", sumNak) + addManChk("Diğer", sumOth);
