@@ -243,6 +243,8 @@
 }
 
 :root.theme-day .toast {
-  background: #1c1c1e;
+  background: #636366;
+  border-color: #525255;
   color: #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
 }
