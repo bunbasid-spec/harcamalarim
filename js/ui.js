@@ -263,13 +263,12 @@ export function initPullToRefresh(onRefresh) {
       pulling = false;
       return;
     }
-    const tlView = document.getElementById("viewTimeline");
-    const tlList = document.getElementById("timelineListContainer");
-    const isTimeline = tlView && tlView.style.display !== "none";
-    const scrollTop = isTimeline && tlList
-      ? tlList.scrollTop
-      : (window.pageYOffset || document.documentElement.scrollTop || 0);
-    if (scrollTop <= 1 && e.touches[0]) {
+    if (e.target && e.target.closest(".filter-chip-bar, .chips, select, input, textarea")) {
+      pulling = false;
+      return;
+    }
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
+    if (scrollTop <= 0 && e.touches[0]) {
       startY = e.touches[0].clientY;
       pulling = true;
       thresholdHit = false;
@@ -281,18 +280,23 @@ export function initPullToRefresh(onRefresh) {
 
   document.addEventListener("touchmove", (e) => {
     if (!pulling || !e.touches[0] || startY === 0) return;
-    const tlView = document.getElementById("viewTimeline");
-    const tlList = document.getElementById("timelineListContainer");
-    if (tlView && tlView.style.display !== "none" && tlList && tlList.scrollTop > 2) {
+    if (swipeDrag && swipeDrag.lock === "h") {
+      resetPullIndicator();
+      pulling = false;
+      startY = 0;
+      return;
+    }
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
+    if (scrollTop > 2) {
       resetPullIndicator();
       pulling = false;
       startY = 0;
       return;
     }
     const dist = e.touches[0].clientY - startY;
-    if (dist > 25) {
-      const progress = Math.min(1, (dist - 25) / 95);
-      const offset = Math.min(68, (dist - 25) * 0.36);
+    if (dist > 45) {
+      const progress = Math.min(1, (dist - 45) / 140);
+      const offset = Math.min(72, (dist - 45) * 0.32);
       const pullY = Math.round(progress * 18);
       const scale = 0.75 + 0.25 * progress;
 
@@ -316,11 +320,12 @@ export function initPullToRefresh(onRefresh) {
     if (!pulling || startY === 0) return;
     const endY = e.changedTouches[0] ? e.changedTouches[0].clientY : startY;
     const dist = endY - startY;
+    const wasReady = thresholdHit;
     pulling = false;
     startY = 0;
     thresholdHit = false;
 
-    if (dist > 120) {
+    if (wasReady && dist > 185) {
       content.style.transform = "translateY(52px)";
       indicator.style.opacity = "1";
       indicator.style.transform = "translateX(-50%) translateY(14px) scale(1)";
