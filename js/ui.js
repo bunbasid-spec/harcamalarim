@@ -297,7 +297,7 @@ export function initPullToRefresh(onRefresh) {
     if (dist > 45) {
       const progress = Math.min(1, (dist - 45) / 140);
       const offset = Math.min(72, (dist - 45) * 0.32);
-      const pullY = Math.round(progress * 18);
+      const pullY = Math.round(progress * 4);
       const scale = 0.75 + 0.25 * progress;
 
       content.style.transform = `translateY(${offset}px)`;
@@ -326,9 +326,9 @@ export function initPullToRefresh(onRefresh) {
     thresholdHit = false;
 
     if (wasReady && dist > 185) {
-      content.style.transform = "translateY(52px)";
+      content.style.transform = "translateY(56px)";
       indicator.style.opacity = "1";
-      indicator.style.transform = "translateX(-50%) translateY(14px) scale(1)";
+      indicator.style.transform = "translateX(-50%) translateY(0px) scale(1)";
       indicator.classList.remove("ready");
       if (arc) arc.style.strokeDashoffset = "16";
       indicator.classList.add("rotating");
@@ -351,7 +351,7 @@ export function resetPullIndicator() {
   if (indicator) {
     indicator.classList.remove("rotating", "ready");
     indicator.style.opacity = "0";
-    indicator.style.transform = "translateX(-50%) translateY(-10px) scale(0.75)";
+    indicator.style.transform = "translateX(-50%) translateY(-14px) scale(0.75)";
   }
   if (arc) arc.style.strokeDashoffset = "62.83";
 }
