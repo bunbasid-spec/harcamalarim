@@ -227,7 +227,8 @@
   flex-shrink: 0;
 }
 .tab-search-trigger svg { width: 16px; height: 16px; }
-.tab-search-trigger:active { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
+.tab-search-trigger:active,
+.tab-search-trigger.active { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
 
 .search-bar-inline {
   display: none;
@@ -240,6 +241,7 @@
   height: 42px;
 }
 .search-bar-inline.active { display: flex; animation: fadeIn 0.15s ease; }
+#budgetSearchBar.active { margin-top: 8px; }
 .search-bar-inline input {
   flex: 1;
   min-width: 0;

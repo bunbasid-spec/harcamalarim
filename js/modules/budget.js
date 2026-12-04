@@ -532,9 +532,13 @@ export function renderBudgetList() {
 
 /* ---------- SATIR İÇİ ARAMA ---------- */
 export function openBudgetSearch() {
+  if (AppState.isSearchActiveBudget) {
+    closeBudgetSearch();
+    return;
+  }
   AppState.isSearchActiveBudget = true;
-  document.getElementById("budgetTabsRow").style.display = "none";
   document.getElementById("budgetSearchBar").classList.add("active");
+  document.getElementById("btnBudgetSearchOpen")?.classList.add("active");
   const input = document.getElementById("liveSearchInputBudget");
   input.value = AppState.searchQueryBudget;
   setTimeout(() => input.focus(), 60);
@@ -547,7 +551,7 @@ export function closeBudgetSearch() {
   document.getElementById("liveSearchInputBudget").value = "";
   document.getElementById("budgetSearchSumBadge").style.display = "none";
   document.getElementById("budgetSearchBar").classList.remove("active");
-  document.getElementById("budgetTabsRow").style.display = "flex";
+  document.getElementById("btnBudgetSearchOpen")?.classList.remove("active");
   renderBudgetList();
 }
 
