@@ -42,6 +42,16 @@ function registerServiceWorker() {
   }
 }
 
+function applyPrivacyBlur(isOn) {
+  document.documentElement.classList.toggle("privacy-blur-all", isOn);
+  const btn = document.getElementById("btnFabPrivacyToggle");
+  if (btn) {
+    btn.innerHTML = isOn
+      ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg><span>Gizliliği Kapat</span>`
+      : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--text-dim)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>Gizlilik Modu</span>`;
+  }
+}
+
 function applyNightTheme(mode) {
   const m = mode === true || mode === "1" ? "1" : (mode === "day" ? "day" : "0");
   const bgCol = m === "1" ? "#070b14" : (m === "day" ? "#e5e5ea" : "#0f172a");
@@ -298,7 +308,11 @@ window.addEventListener("DOMContentLoaded", () => {
       }
     },
     onAction: async (act) => {
-      if (act === "backup") {
+      if (act === "privacy") {
+        const next = !document.documentElement.classList.contains("privacy-blur-all");
+        applyPrivacyBlur(next);
+        showToast(next ? "Gizlilik modu açık (Rakamlar bulanık)" : "Gizlilik modu kapatıldı");
+      } else if (act === "backup") {
         if (isBackingUp) return;
         isBackingUp = true;
         showToast("Drive yedeği oluşturuluyor...");
