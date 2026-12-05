@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 export const APP_VERSION = "4.1.72";
-=======
-export const APP_VERSION = "4.1.71";
->>>>>>> 0cc65002e4839500498cbef348ea1185adfa7ae3
 
 export const API_URL =
   "https://script.google.com/macros/s/AKfycbxwsVf8deHomi5jaNLfU86AkVbRQdXPNHuK8z9qiL1EGJanlSo_1e9BhQX0Kup7BdTb/exec";

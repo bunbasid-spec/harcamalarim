@@ -337,38 +337,6 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .app-content, .fab-inline { transition: none; }
   .pull-indicator.rotating { animation: none; }
-
-/* GEÇİCİ GİZLİLİK MODU (Rakamları bulanıklaştırır, diğer ayarlara dokunmaz) */
-:root.privacy-blur-all .summary-val,
-:root.privacy-blur-all .item-right,
-:root.privacy-blur-all .sub-eur,
-:root.privacy-blur-all .acc-amount,
-:root.privacy-blur-all .search-sum-badge,
-:root.privacy-blur-all #budgetProgPaidLbl,
-:root.privacy-blur-all #budgetProgRemLbl,
-:root.privacy-blur-all #budgetProgPct,
-:root.privacy-blur-all .liq-row > span:last-child,
-:root.privacy-blur-all .liq-row > b,
-:root.privacy-blur-all .liq-acc-header > span:last-child,
-:root.privacy-blur-all #lblControlLiveTotal,
-:root.privacy-blur-all #lblSummaryLiveTotal,
-:root.privacy-blur-all .calendar-day-total,
-:root.privacy-blur-all .cal-item-right,
-:root.privacy-blur-all .calendar-summary-bottom-card b,
-:root.privacy-blur-all .calendar-summary-bottom-card > span:last-child,
-:root.privacy-blur-all .proje-tot b,
-:root.privacy-blur-all .proje-card2 > div:nth-child(3),
-:root.privacy-blur-all .hero div[style*="font-size:20px"],
-:root.privacy-blur-all .hero div[style*="font-size:24px"],
-:root.privacy-blur-all .hero span[style*="border-radius:10px"],
-:root.privacy-blur-all #viewCharts .hero div[style*="justify-content:space-between"] > span:last-child,
-:root.privacy-blur-all #viewCharts svg text,
-:root.privacy-blur-all .template-item > div:last-child {
-  filter: blur(6px);
-  user-select: none;
-  -webkit-user-select: none;
-  transition: filter 0.15s ease;
-}
 }
 
 /* GEÇİCİ GİZLİLİK MODU (Rakamları bulanıklaştırır, diğer ayarlara dokunmaz) */
