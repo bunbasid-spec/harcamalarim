@@ -1,4 +1,4 @@
-const CACHE_NAME = "harcama-pwa-v4.1.74";
+const CACHE_NAME = "harcama-pwa-v4.1.75";
 const APP_SHELL = [
   "./",
   "./index.html",

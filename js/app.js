@@ -42,6 +42,36 @@ function registerServiceWorker() {
   }
 }
 
+let isApiKeyModalOpen = false;
+function openApiKeyModal() {
+  if (isApiKeyModalOpen) return;
+  isApiKeyModalOpen = true;
+  const cur = Storage.get(LS_KEYS.API_KEY, "");
+  openCenterModal(`
+    <h3>Erişim Anahtarı (PIN)</h3>
+    <p>Apps Script sunucuna gönderilecek gizli erişim anahtarını gir.</p>
+    <input type="password" id="inpApiKeyModal" class="form-input" placeholder="Erişim anahtarı..." autocomplete="off" value="${esc(cur)}" style="margin-bottom:12px;">
+    <div class="copts">
+      <button type="button" class="copt cur" id="btnSaveApiKey">Kaydet & Yenile</button>
+    </div>
+    <button type="button" class="cclose" id="btnCloseApiKey">Kapat</button>
+  `);
+  const close = () => {
+    isApiKeyModalOpen = false;
+    closeCenterModal();
+  };
+  document.getElementById("btnCloseApiKey").onclick = close;
+  document.getElementById("btnSaveApiKey").onclick = () => {
+    const val = (document.getElementById("inpApiKeyModal")?.value || "").trim();
+    if (val) Storage.set(LS_KEYS.API_KEY, val);
+    else Storage.remove(LS_KEYS.API_KEY);
+    close();
+    showToast(val ? "Erişim anahtarı kaydedildi" : "Erişim anahtarı temizlendi");
+    window.location.reload();
+  };
+  setTimeout(() => document.getElementById("inpApiKeyModal")?.focus(), 80);
+}
+
 function applyPrivacyBlur(isOn) {
   document.documentElement.classList.toggle("privacy-blur-all", isOn);
   const btn = document.getElementById("btnFabPrivacyToggle");
@@ -312,6 +342,8 @@ window.addEventListener("DOMContentLoaded", () => {
         const next = !document.documentElement.classList.contains("privacy-blur-all");
         applyPrivacyBlur(next);
         showToast(next ? "Gizlilik modu açık (Rakamlar bulanık)" : "Gizlilik modu kapatıldı");
+      } else if (act === "apikey") {
+        openApiKeyModal();
       } else if (act === "backup") {
         if (isBackingUp) return;
         isBackingUp = true;
@@ -357,6 +389,10 @@ window.addEventListener("DOMContentLoaded", () => {
         showToast(next === "1" ? "Gece yüksek kontrast aktif" : "Standart tema aktif");
       }
     }
+  });
+
+  window.addEventListener("app:unauthorized", () => {
+    openApiKeyModal();
   });
 
   // Pull-to-refresh
