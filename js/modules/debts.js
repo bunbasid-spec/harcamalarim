@@ -20,6 +20,7 @@ let modalDebtType = "debt";
 let isSubmitting = false;
 let debtsActiveCache = Storage.getJSON(LS_KEYS.DEBTS_ACTIVE, null);
 let debtsArchiveCache = null;
+let openDebtAccId = null;
 
 function calculateDurationText(startDateStr, endDateStr) {
   if (!startDateStr) return "";
@@ -328,10 +329,19 @@ export function renderDebtsList() {
           <button type="button" class="swipe-btn delete" data-dact="del" data-type="${tab}" data-row="${it.rowIndex}">Sil</button>
         </div>`;
 
+    const accId = `acc-debt-${it.rowIndex}`;
+    const isOpen = openDebtAccId === accId;
+    const totalNum = parseAmountToNum(it.totalAmount != null ? it.totalAmount : it.amount);
+    const paidNum = parseAmountToNum(it.paidAmount || 0);
+    const paidPct = totalNum > 0 ? Math.max(0, Math.min(100, Math.round((paidNum / totalNum) * 100))) : 0;
+    const progBarHtml = !isArchive
+      ? `<div style="position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(148,163,184,0.22);pointer-events:none;"><div style="height:100%;width:${paidPct}%;background:var(--green);transition:width 0.3s ease;"></div></div>`
+      : "";
+
     return `
-      <div class="swipe-container" data-drow="${it.rowIndex}">
+      <div class="swipe-container${isOpen ? " open" : ""}" data-drow="${it.rowIndex}">
         ${actionsHtml}
-        <div class="item-card" data-dacc="acc-debt-${it.rowIndex}">
+        <div class="item-card" data-dacc="${accId}"${!isArchive ? ' style="position:relative;overflow:hidden;"' : ""}>
           <div class="item-left">
             <div class="name"><span style="font-size:10px; color:var(--text-dim); margin-right:4px;">▼</span>${esc(it.person || "İsimsiz")} <span style="font-weight:normal; font-size:12px; color:var(--text-dim);">&nbsp;/&nbsp;${esc(durationText)}</span></div>
             <div class="sub">${isArchive ? `${esc(it.date || "")} • Kapanış: ${esc(it.closeDate || "")}` : `${esc(it.date || "")} • ${isDebt ? "Alınan" : "Verilen"}: ${esc(total)}`}</div>
@@ -340,8 +350,9 @@ export function renderDebtsList() {
             ${esc(isArchive ? total : rem)}
             <div class="sub-eur">${isArchive ? "Kapandı" : `${isDebt ? "Ödenen" : "Alınan"}: ${esc(paid)}`}</div>
           </div>
+          ${progBarHtml}
         </div>
-        <div class="accordion-body" id="acc-debt-${it.rowIndex}">
+        <div class="accordion-body${isOpen ? " open" : ""}" id="${accId}">
           <div style="font-size:11px; font-weight:700; color:var(--text-dim); margin-bottom:6px; text-transform:uppercase;">İşlem Geçmişi</div>
           ${histHtml}
           ${archiveCloseHtml}
@@ -590,6 +601,7 @@ export function initDebtsModule() {
     const acc = document.getElementById(accId);
     if (!acc) return;
     const wasOpen = acc.classList.contains("open");
+    openDebtAccId = wasOpen ? null : accId;
     listEl.querySelectorAll(".swipe-container").forEach((el) => el.classList.remove("open"));
     listEl.querySelectorAll(".accordion-body").forEach((el) => el.classList.remove("open"));
     if (!wasOpen) {
