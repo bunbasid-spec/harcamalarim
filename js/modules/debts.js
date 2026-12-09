@@ -367,9 +367,13 @@ export function renderDebtsList() {
 }
 
 export function openDebtsSearch() {
+  if (AppState.isSearchActiveDebts) {
+    closeDebtsSearch();
+    return;
+  }
   AppState.isSearchActiveDebts = true;
-  document.getElementById("debtsTabsRow").style.display = "none";
   document.getElementById("debtsSearchBar").classList.add("active");
+  document.getElementById("btnDebtsSearchOpen")?.classList.add("active");
   const inp = document.getElementById("liveSearchInputDebts");
   inp.value = AppState.searchQueryDebts;
   setTimeout(() => inp.focus(), 60);
@@ -382,7 +386,7 @@ export function closeDebtsSearch() {
   document.getElementById("liveSearchInputDebts").value = "";
   document.getElementById("debtsSearchSumBadge").style.display = "none";
   document.getElementById("debtsSearchBar").classList.remove("active");
-  document.getElementById("debtsTabsRow").style.display = "flex";
+  document.getElementById("btnDebtsSearchOpen")?.classList.remove("active");
   renderDebtsList();
 }
 

@@ -242,7 +242,8 @@
   height: 42px;
 }
 .search-bar-inline.active { display: flex; animation: fadeIn 0.15s ease; }
-#budgetSearchBar.active { margin-top: 8px; }
+#budgetSearchBar.active,
+#debtsSearchBar.active { margin-top: 8px; }
 .search-bar-inline input {
   flex: 1;
   min-width: 0;
